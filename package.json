@@ -1,0 +1,13 @@
+{
+  "name": "peta-kerja-luar-negeri",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Web app Peta Kerja Luar Negeri + API analisis AI (Vercel AI Gateway)",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

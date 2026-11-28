@@ -1,0 +1,5 @@
+# Hanya API yang di-deploy ke Vercel.
+# src/app.html adalah web app BERBAYAR — jangan sampai bisa dibuka gratis di domain vercel.app.
+src/
+tests/
+README.md
