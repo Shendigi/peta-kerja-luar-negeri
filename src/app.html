@@ -319,7 +319,7 @@ const RED_FLAGS=[
 /* ===================== STATE & STORAGE ===================== */
 const KEY='miniapp:peta-kerja-luar-negeri:v1';
 // Alamat API analisis AI di Vercel (isi setelah deploy, mis. https://NAMA-PROJECT.vercel.app/api/analisis). Kosong = fitur AI disembunyikan.
-const AI_API_URL='';
+const AI_API_URL='https://peta-kerja-luar-negeri-t7ja.vercel.app/api/analisis';
 let state={last:null,history:[],lpk:{}};
 let memoryOnly=false;
 function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);state={last:d.last||null,history:Array.isArray(d.history)?d.history:[],lpk:d.lpk||{}};}}catch(e){memoryOnly=true;}}
