@@ -1,0 +1,636 @@
+<!--
+  App: Peta Kerja Luar Negeri
+  Version: 2.1.0
+  Description: Cek jalur kerja luar negeri yang netral (8 jalur) dengan wizard, kalkulator balik modal, perbandingan, checklist progres, dan pengecek LPK/agen.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peta Kerja Luar Negeri — Cek Jalur Paling Realistis Sebelum Bayar LPK</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Isi profilmu, dapatkan 3 jalur kerja luar negeri paling realistis, gap yang harus ditutup, rencana 6 bulan, dan cek apakah LPK/agenmu aman.">
+<style>
+:root{
+  --bg:#f6f7f9;--card:#fff;--text:#16181d;--muted:#5d6472;--line:#e3e6eb;
+  --accent:#0b6bcb;--accent-soft:#e6f0fb;--ok:#13795b;--ok-soft:#e5f5ee;
+  --warn:#a15c00;--warn-soft:#fdf1df;--bad:#b42318;--bad-soft:#fdecea;
+  --radius:14px;--shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1115;--card:#171a21;--text:#e8eaee;--muted:#9aa2b1;--line:#2a2f3a;
+  --accent:#5aa7ff;--accent-soft:#17263a;--ok:#4cc79a;--ok-soft:#12291f;
+  --warn:#f0b35a;--warn-soft:#2d2212;--bad:#ff7a6e;--bad-soft:#33171a;
+  --shadow:none;}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{font-size:1.35rem;margin:0}
+.sub{color:var(--muted);margin:2px 0 0;font-size:.92rem}
+h2{font-size:1.1rem;margin:0 0 10px}
+h3{font-size:1rem;margin:14px 0 6px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:.92rem}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:640px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:1fr 1fr 1fr}}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+.hint{color:var(--muted);font-size:.82rem;font-weight:400}
+input,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+input:focus,select:focus,button:focus-visible,.tab:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.err{color:var(--bad);font-size:.82rem;min-height:1em;margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:.88rem;cursor:pointer;background:var(--bg)}
+.chip input{width:auto;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button.btn{border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font:inherit;font-weight:600}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.small{padding:6px 10px;font-size:.85rem}
+.legend{font-size:.82rem;color:var(--muted)}
+.route{border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;background:var(--card)}
+.route.best{border:2px solid var(--accent)}
+.rhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.rname{font-weight:700;font-size:1.05rem}
+.badge{display:inline-block;white-space:nowrap;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:700}
+.b-ok{background:var(--ok-soft);color:var(--ok)}.b-warn{background:var(--warn-soft);color:var(--warn)}.b-bad{background:var(--bad-soft);color:var(--bad)}.b-acc{background:var(--accent-soft);color:var(--accent)}
+.score{font-size:1.6rem;font-weight:800;line-height:1}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar>span{display:block;height:100%;background:var(--accent)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;font-size:.9rem}
+@media(min-width:640px){.facts{grid-template-columns:repeat(4,1fr)}}
+.fact{background:var(--bg);border-radius:10px;padding:8px 10px}
+.fact b{display:block;font-size:.75rem;color:var(--muted);font-weight:600}
+ul.clean{margin:6px 0;padding-left:18px}
+ul.clean li{margin:3px 0}
+.gap li::marker{color:var(--bad)}.fit li::marker{color:var(--ok)}
+.plan{display:grid;gap:8px}
+.month{display:grid;grid-template-columns:70px 1fr;gap:10px;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:.9rem}
+.month b{color:var(--accent)}
+.notice{background:var(--warn-soft);color:var(--text);border-left:4px solid var(--warn);padding:10px 12px;border-radius:8px;font-size:.88rem}
+.empty{color:var(--muted);text-align:center;padding:24px 8px}
+.hist{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:10px 0;flex-wrap:wrap}
+.hist:last-child{border-bottom:0}
+.risk{font-size:2rem;font-weight:800}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-weight:400;cursor:pointer}
+.check input{width:auto;margin-top:4px}
+.sr{position:absolute;left:-9999px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+.wiz{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.wiz .bar{flex:1;margin:0}.wiz b{font-size:.85rem;color:var(--muted);white-space:nowrap}
+fieldset.step{border:0;margin:0;padding:0;min-width:0}fieldset.step[hidden]{display:none}
+fieldset.step legend{font-size:1.1rem;font-weight:700;margin-bottom:10px;padding:0}
+.navbtns{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+.cmp{width:100%;border-collapse:collapse;font-size:.88rem;min-width:560px}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.cmp th{background:var(--bg);font-size:.8rem;color:var(--muted)}
+.cmp td.top{background:var(--accent-soft);font-weight:700}
+.scroll{overflow-x:auto}
+.todo{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--bg);margin-bottom:6px;cursor:pointer;font-size:.9rem}
+.todo input{width:auto;margin-top:3px}.todo.done span{text-decoration:line-through;color:var(--muted)}
+.todo b{color:var(--accent);min-width:62px;display:inline-block}
+details.other{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:6px;background:var(--card)}
+details.other summary{cursor:pointer;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.money{color:var(--ok);font-weight:700}
+.ai{border:2px solid var(--accent);background:linear-gradient(180deg,var(--accent-soft),var(--card))}
+.ai .out{white-space:pre-wrap;font-size:.95rem;line-height:1.6;margin-top:8px}
+footer{color:var(--muted);font-size:.8rem;margin:20px 0}
+@media print{.tabs,.btns,header.top .btns,footer,#formCard,.noprint{display:none!important}.card,.route{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>🌏 Peta Kerja Luar Negeri</h1>
+      <p class="sub">Cek jalur paling realistis untukmu <b>sebelum bayar LPK</b>. Netral, membandingkan 8 jalur.</p>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Menu">
+    <button class="tab" role="tab" id="t-cek" aria-selected="true" aria-controls="p-cek">1. Cek Jalur</button>
+    <button class="tab" role="tab" id="t-lpk" aria-selected="false" aria-controls="p-lpk">2. Cek LPK / Agen</button>
+    <button class="tab" role="tab" id="t-hist" aria-selected="false" aria-controls="p-hist">3. Riwayat Report</button>
+  </nav>
+
+  <!-- ============ CEK JALUR ============ -->
+  <section id="p-cek" role="tabpanel" aria-labelledby="t-cek">
+    <form id="form" class="card" novalidate>
+      <div id="formCard">
+      <div class="wiz"><b id="wizLbl">Langkah 1 dari 4</b><div class="bar" role="progressbar" aria-labelledby="wizLbl" aria-valuemin="1" aria-valuemax="4" id="wizBar"><span id="wizFill" style="width:25%"></span></div></div>
+      <fieldset class="step" data-step="1"><legend>1 · Profilmu</legend>
+      <div class="grid three">
+        <div><label for="f-nama">Nama panggilan</label><input id="f-nama" maxlength="40" placeholder="mis. Andi"><div class="err" id="e-nama"></div></div>
+        <div><label for="f-umur">Umur <span class="hint">(tahun)</span></label><input id="f-umur" type="number" min="15" max="65" step="1" inputmode="numeric"><div class="err" id="e-umur"></div></div>
+        <div><label for="f-pend">Pendidikan terakhir</label>
+          <select id="f-pend"><option value="">— pilih —</option><option value="0">SD</option><option value="1">SMP</option><option value="2">SMA / SMK</option><option value="3">D3 / kuliah ≥ 2 tahun</option><option value="4">S1 ke atas</option></select><div class="err" id="e-pend"></div></div>
+      </div>
+
+      </fieldset>
+      <fieldset class="step" data-step="2" hidden><legend>2 · Bidang &amp; skill</legend>
+      <div class="grid two">
+        <div><label for="f-bidang">Bidang yang paling kamu kuasai</label>
+          <select id="f-bidang"><option value="">— pilih —</option>
+            <option value="listrik">Listrik / teknisi gedung / MEP</option>
+            <option value="las">Las / welding / fabrikasi</option>
+            <option value="mesin">Mesin / otomotif / mekanik</option>
+            <option value="pabrik">Operator pabrik / manufaktur</option>
+            <option value="konstruksi">Konstruksi / bangunan</option>
+            <option value="care">Perawat / caregiver</option>
+            <option value="hotel">Hotel / restoran / masak</option>
+            <option value="tani">Pertanian / perikanan / peternakan</option>
+            <option value="sopir">Sopir / logistik / gudang</option>
+            <option value="it">IT / administrasi / kantor</option>
+            <option value="none">Belum punya skill khusus</option>
+          </select><div class="err" id="e-bidang"></div></div>
+        <div><label for="f-exp">Pengalaman kerja di bidang itu <span class="hint">(tahun)</span></label><input id="f-exp" type="number" min="0" max="40" step="0.5" value="0"><div class="err" id="e-exp"></div></div>
+      </div>
+      <div style="margin-top:10px">
+        <span class="legend">Sertifikat yang sudah dimiliki:</span>
+        <div class="chips" id="f-sert">
+          <label class="chip"><input type="checkbox" value="bnsp">Sertifikat kompetensi BNSP</label>
+          <label class="chip"><input type="checkbox" value="k3">K3 / safety</label>
+          <label class="chip"><input type="checkbox" value="sim">SIM B / SIM internasional</label>
+          <label class="chip"><input type="checkbox" value="bst">BST / STCW (pelaut)</label>
+          <label class="chip"><input type="checkbox" value="paspor">Paspor aktif</label>
+        </div>
+      </div>
+
+      </fieldset>
+      <fieldset class="step" data-step="3" hidden><legend>3 · Bahasa asing <span class="hint">(jujur saja — ini menentukan lama persiapan)</span></legend>
+      <div class="grid three">
+        <div><label for="l-jp">Jepang</label><select id="l-jp"><option value="0">Belum bisa</option><option value="1">Dasar (N5 / A1)</option><option value="2">N4 / JFT-Basic A2</option><option value="3">N3</option><option value="4">N2 ke atas</option></select></div>
+        <div><label for="l-kr">Korea</label><select id="l-kr"><option value="0">Belum bisa</option><option value="1">Dasar (Hangeul)</option><option value="2">Siap / lulus EPS-TOPIK</option><option value="3">TOPIK 3 ke atas</option></select></div>
+        <div><label for="l-en">Inggris</label><select id="l-en"><option value="0">Belum bisa</option><option value="1">Dasar</option><option value="2">Percakapan kerja (± IELTS 4.5–5)</option><option value="3">Lancar (IELTS 6+)</option></select></div>
+        <div><label for="l-de">Jerman</label><select id="l-de"><option value="0">Belum bisa</option><option value="1">A1–A2</option><option value="2">B1</option><option value="3">B2 ke atas</option></select></div>
+        <div><label for="l-zh">Mandarin</label><select id="l-zh"><option value="0">Belum bisa</option><option value="1">Dasar</option><option value="2">Percakapan</option></select></div>
+      </div>
+
+      </fieldset>
+      <fieldset class="step" data-step="4" hidden><legend>4 · Dana &amp; target</legend>
+      <div class="grid three">
+        <div><label for="f-dana">Dana persiapan yang ada <span class="hint">(juta Rp)</span></label><input id="f-dana" type="number" min="0" step="1" value="0"><div class="err" id="e-dana"></div></div>
+        <div><label for="f-waktu">Ingin berangkat dalam <span class="hint">(bulan)</span></label><input id="f-waktu" type="number" min="1" max="60" step="1" value="12"><div class="err" id="e-waktu"></div></div>
+        <div><label for="f-jam">Waktu belajar per hari</label><select id="f-jam"><option value="1">± 1 jam (masih kerja)</option><option value="2" selected>± 2 jam</option><option value="4">4 jam+ / belajar penuh</option></select></div>
+      </div>
+      <div style="margin-top:10px">
+        <span class="legend">Negara / prioritas yang kamu minati (boleh kosong):</span>
+        <div class="chips" id="f-minat">
+          <label class="chip"><input type="checkbox" value="jp">Jepang</label>
+          <label class="chip"><input type="checkbox" value="kr">Korea</label>
+          <label class="chip"><input type="checkbox" value="tw">Taiwan</label>
+          <label class="chip"><input type="checkbox" value="me">Timur Tengah</label>
+          <label class="chip"><input type="checkbox" value="de">Jerman</label>
+          <label class="chip"><input type="checkbox" value="au">Australia</label>
+          <label class="chip"><input type="checkbox" value="sea">Kapal pesiar</label>
+        </div>
+      </div>
+      </fieldset>
+      <div class="navbtns">
+        <div class="btns" style="margin:0"><button type="button" class="btn" id="btnBack" hidden>← Kembali</button><button type="button" class="btn" id="btnContoh">Isi contoh</button><button type="button" class="btn" id="btnReset">Reset</button></div>
+        <div class="btns" style="margin:0"><button type="button" class="btn primary" id="btnNext">Lanjut →</button><button type="submit" class="btn primary" id="btnSubmit" hidden>Buat report saya →</button></div>
+      </div>
+      <p class="err" id="e-form" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <div id="result" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ CEK LPK ============ -->
+  <section id="p-lpk" role="tabpanel" aria-labelledby="t-lpk" hidden>
+    <div class="card">
+      <h2>Cek LPK / P3MI / agen sebelum bayar</h2>
+      <p class="sub">Centang yang <b>benar terjadi</b> pada lembaga yang sedang kamu pertimbangkan.</p>
+      <div class="grid two" style="margin:10px 0">
+        <div><label for="lpk-nama">Nama lembaga</label><input id="lpk-nama" maxlength="60" placeholder="mis. LPK Sakura Jaya"></div>
+      </div>
+      <div id="lpkList"></div>
+      <div class="btns"><button class="btn primary" id="btnLpk" type="button">Hitung risiko</button><button class="btn" id="btnLpkReset" type="button">Reset</button></div>
+      <div id="lpkResult" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- ============ RIWAYAT ============ -->
+  <section id="p-hist" role="tabpanel" aria-labelledby="t-hist" hidden>
+    <div class="card">
+      <h2>Riwayat report</h2>
+      <div id="histList"></div>
+      <div class="btns">
+        <button class="btn" id="btnExport" type="button">Export JSON</button>
+        <button class="btn" id="btnCsv" type="button">Export CSV</button>
+        <label class="btn" for="fileImport" style="margin:0;font-weight:600;cursor:pointer">Import JSON</label>
+        <input type="file" id="fileImport" accept="application/json,.json" class="sr">
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Semua angka (biaya, gaji, lama persiapan) adalah <b>perkiraan kasar</b>. Syarat bisa berubah sewaktu-waktu.
+    Selalu cek ulang ke sumber resmi: KemenP2MI/BP2MI, Disnaker setempat, dan kedutaan negara tujuan. Report ini bukan nasihat hukum dan bukan jaminan berangkat.
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===================== DATA JALUR ===================== */
+// lang: kode bahasa wajib -> level minimal. edu: pendidikan minimal (0 SD..4 S1)
+const LANG_NAMES={jp:'Jepang',kr:'Korea',en:'Inggris',de:'Jerman',zh:'Mandarin'};
+const LANG_LEVELS={jp:['belum','N5','N4/JFT A2','N3','N2+'],kr:['belum','dasar','EPS-TOPIK','TOPIK 3+'],en:['belum','dasar','percakapan kerja','lancar'],de:['belum','A1–A2','B1','B2+'],zh:['belum','dasar','percakapan']};
+const MONTHS_PER_LEVEL={jp:3,kr:3,en:3,de:4,zh:3};
+const EDU=['SD','SMP','SMA/SMK','D3/kuliah ≥2 th','S1'];
+
+const ROUTES=[
+ {id:'jp-ssw',save:[6,10],cm:60,country:'jp',name:'Jepang — Tokutei Ginou (SSW)',
+  age:[18,45],edu:1,lang:{jp:2},exp:0,
+  sectors:{pabrik:1,las:1,mesin:1,listrik:1,konstruksi:1,care:1,hotel:1,tani:1,sopir:.7},
+  noSkill:false,cost:[10,35],prep:6,salary:'± ¥180–260 rb / bulan (kotor)',contract:'hingga 5 th (SSW-1), bisa lanjut SSW-2 di sektor tertentu',
+  test:'JFT-Basic A2 / JLPT N4 + ujian skill sektor',
+  why:'Gaji tertinggi di Asia untuk kerja teknis; status pekerja (bukan magang), boleh pindah perusahaan di sektor yang sama.',
+  note:'Ujian skill per sektor wajib lulus. Sebagian perusahaan menghindari kandidat bertato.'},
+ {id:'jp-tits',save:[4,7],cm:36,country:'jp',name:'Jepang — Magang (Ginou Jisshu / sistem baru Ikusei Shuro)',
+  age:[18,30],edu:2,lang:{jp:1},exp:0,
+  sectors:{pabrik:1,las:1,mesin:1,konstruksi:1,tani:1,hotel:.6,care:.8,listrik:.6},
+  noSkill:true,cost:[15,40],prep:6,salary:'± ¥150–200 rb / bulan (kotor)',contract:'3 th (bisa lanjut ke SSW)',
+  test:'Seleksi LPK/SO + wawancara user Jepang, bahasa ± N5–N4',
+  why:'Pintu masuk untuk yang belum punya skill; setelah selesai bisa naik ke SSW tanpa ujian skill.',
+  note:'Sistem magang sedang dialihkan ke "Ikusei Shuro" (rencana mulai 2027). Tanyakan LPK sistem mana yang dipakai.'},
+ {id:'kr-eps',save:[10,15],cm:58,country:'kr',name:'Korea Selatan — EPS (G to G lewat pemerintah)',
+  age:[18,39],edu:0,lang:{kr:2},exp:0,
+  sectors:{pabrik:1,las:1,mesin:1,konstruksi:1,tani:1},
+  noSkill:true,cost:[3,10],prep:5,salary:'± ₩2,1–2,8 jt / bulan + lembur',contract:'4 th 10 bln (bisa kembali)',
+  test:'EPS-TOPIK (CBT) + tes keterampilan',
+  why:'Jalur pemerintah ke pemerintah → biaya paling rendah & paling kecil risiko penipuan.',
+  note:'Pendaftaran HANYA lewat jadwal resmi KemenP2MI/BP2MI. Kuota & jadwal ujian terbatas. Tes kesehatan & buta warna ketat.'},
+ {id:'tw',save:[5,8],cm:36,country:'tw',name:'Taiwan — Sektor formal (pabrik/konstruksi)',
+  age:[20,40],edu:1,lang:{zh:1},exp:0,
+  sectors:{pabrik:1,konstruksi:1,las:.8,mesin:.8,tani:.7,care:.8},
+  noSkill:true,cost:[10,30],prep:4,salary:'± NT$ 28–35 rb / bulan + lembur',contract:'3 th, bisa diperpanjang',
+  test:'Seleksi P3MI + medical + wawancara',
+  why:'Persiapan bahasa paling ringan dan proses relatif cepat.',
+  note:'Waspadai potongan gaji berlebihan oleh agensi. Minta rincian biaya tertulis.'},
+ {id:'me',save:[5,10],cm:24,country:'me',name:'Timur Tengah — Teknisi terampil (Saudi/UEA/Qatar)',
+  age:[21,45],edu:2,lang:{en:1},exp:2,
+  sectors:{listrik:1,las:1,mesin:1,konstruksi:.9,hotel:.8,sopir:.8},
+  noSkill:false,cost:[5,20],prep:3,salary:'± USD 600–1.500 / bulan (+ akomodasi)',contract:'2 th, bisa diperpanjang',
+  test:'Trade test / uji praktik + wawancara; sertifikat BNSP sangat membantu',
+  why:'Paling cepat untuk yang sudah berpengalaman; menghargai skill MEP, las, mekanik.',
+  note:'Hanya sektor formal. Sektor rumah tangga ke Timur Tengah masih dibatasi — tolak tawaran semacam itu.'},
+ {id:'de',save:[2,5],cm:36,country:'de',name:'Jerman — Ausbildung / tenaga terampil',
+  age:[18,35],edu:2,lang:{de:2},exp:0,
+  sectors:{care:1,listrik:1,mesin:1,hotel:1,it:.9,sopir:.6,konstruksi:.7,las:.7},
+  noSkill:true,cost:[25,70],prep:12,salary:'Ausbildung ± €1.000–1.400 / bln; setelah lulus jauh lebih tinggi',contract:'Ausbildung 3 th → kerja tetap, jalur menetap',
+  test:'Goethe/telc B1 (beberapa butuh B2) + penyetaraan ijazah',
+  why:'Jalur jangka panjang: kerja tetap, bisa bawa keluarga & menetap.',
+  note:'Persiapan bahasa paling lama. Pastikan kontrak Ausbildung dari perusahaan Jerman asli, bukan janji agen.'},
+ {id:'au-whv',save:[8,15],cm:12,country:'au',name:'Australia — Work & Holiday Visa (462)',
+  age:[18,30],edu:3,lang:{en:2},exp:0,
+  sectors:{hotel:1,tani:1,pabrik:.8,konstruksi:.8,sopir:.7,it:.7,listrik:.7,mesin:.7,las:.7,care:.7},
+  noSkill:true,cost:[80,110],prep:4,salary:'Upah minimum ± AUD 24 / jam',contract:'12 bln (bisa diperpanjang dengan syarat)',
+  test:'Bahasa Inggris fungsional (± IELTS 4.5), surat rekomendasi Imigrasi, bukti dana ± AUD 5.000',
+  why:'Tanpa agen, langsung apply sendiri; upah per jam tinggi.',
+  note:'Kuota Indonesia terbatas tiap tahun & cepat habis. Visa liburan-kerja, bukan kontrak kerja tetap.'},
+ {id:'sea',save:[8,15],cm:8,country:'sea',name:'Kapal pesiar — Hotel / engine',
+  age:[21,35],edu:2,lang:{en:2},exp:1,
+  sectors:{hotel:1,mesin:.9,listrik:.9,las:.6},
+  noSkill:false,cost:[15,40],prep:4,salary:'± USD 800–2.000 / bulan + tips (posisi hotel)',contract:'6–10 bln per kontrak',
+  test:'Wawancara bahasa Inggris + BST/STCW + medical (MCU pelaut)',
+  why:'Cocok untuk latar hotel/F&B atau teknisi kapal; tabungan cepat karena makan & tidur ditanggung.',
+  note:'Banyak penipuan "crewing" palsu. Cek izin perusahaan & jangan bayar sebelum ada Letter of Employment resmi.'}
+];
+
+const RED_FLAGS=[
+ {t:'Diminta transfer uang ke rekening pribadi (bukan rekening atas nama lembaga)',w:3},
+ {t:'Dijanjikan "pasti berangkat" / "garansi 100%" sebelum ada wawancara dari perusahaan luar negeri',w:3},
+ {t:'Tidak bisa menunjukkan izin resmi (SIP3MI / izin LPK) atau namanya tidak ditemukan di situs KemenP2MI',w:3},
+ {t:'Disuruh berangkat pakai visa turis / visa kunjungan lalu "diurus di sana"',w:3},
+ {t:'Biaya besar diminta di depan, tanpa rincian tertulis',w:2},
+ {t:'Belum ada kontrak kerja / perjanjian penempatan tertulis yang bisa kamu baca sebelum bayar',w:2},
+ {t:'Dokumen asli (ijazah, KTP, paspor) diminta ditahan lembaga',w:2},
+ {t:'Diberi tekanan waktu: "kuota tinggal 3, bayar hari ini"',w:1},
+ {t:'Alamat kantor tidak jelas / hanya kontak WhatsApp',w:1},
+ {t:'Gaji yang dijanjikan jauh di atas rata-rata negara tujuan',w:1},
+ {t:'Tidak ada alumni yang bisa kamu hubungi langsung',w:1}
+];
+
+/* ===================== STATE & STORAGE ===================== */
+const KEY='miniapp:peta-kerja-luar-negeri:v1';
+// Alamat API analisis AI di Vercel (isi setelah deploy, mis. https://NAMA-PROJECT.vercel.app/api/analisis). Kosong = fitur AI disembunyikan.
+const AI_API_URL='';
+let state={last:null,history:[],lpk:{}};
+let memoryOnly=false;
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);state={last:d.last||null,history:Array.isArray(d.history)?d.history:[],lpk:d.lpk||{}};}}catch(e){memoryOnly=true;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){memoryOnly=true;}}
+const uid=()=>{try{return crypto.randomUUID();}catch(e){return 'id'+Date.now()+Math.random().toString(16).slice(2);}};
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s);
+function el(tag,attrs,...kids){const n=document.createElement(tag);if(attrs)for(const k in attrs){if(k==='class')n.className=attrs[k];else if(k==='style')n.style.cssText=attrs[k];else n.setAttribute(k,attrs[k]);}
+ kids.flat().forEach(c=>{if(c==null||c===false)return;n.appendChild(typeof c==='string'||typeof c==='number'?document.createTextNode(String(c)):c);});return n;}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2200);}
+const checked=id=>[...document.querySelectorAll('#'+id+' input:checked')].map(i=>i.value);
+function setChecked(id,vals){document.querySelectorAll('#'+id+' input').forEach(i=>i.checked=(vals||[]).includes(i.value));}
+function download(name,text,type){const b=new Blob([text],{type});const a=el('a',{href:URL.createObjectURL(b),download:name});document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},0);}
+const rp=(a,b)=>'Rp '+a+'–'+b+' jt';
+
+/* ===================== FORM ===================== */
+function readForm(){return{
+  nama:$('#f-nama').value.trim(),umur:$('#f-umur').value,pend:$('#f-pend').value,bidang:$('#f-bidang').value,exp:$('#f-exp').value,
+  sert:checked('f-sert'),lang:{jp:+$('#l-jp').value,kr:+$('#l-kr').value,en:+$('#l-en').value,de:+$('#l-de').value,zh:+$('#l-zh').value},
+  dana:$('#f-dana').value,waktu:$('#f-waktu').value,jam:+$('#f-jam').value,minat:checked('f-minat')};}
+function fillForm(p){if(!p)return;$('#f-nama').value=p.nama||'';$('#f-umur').value=p.umur||'';$('#f-pend').value=p.pend??'';$('#f-bidang').value=p.bidang||'';$('#f-exp').value=p.exp??0;
+  setChecked('f-sert',p.sert);for(const k in LANG_NAMES)$('#l-'+k).value=(p.lang&&p.lang[k])||0;$('#f-dana').value=p.dana??0;$('#f-waktu').value=p.waktu??12;$('#f-jam').value=p.jam||2;setChecked('f-minat',p.minat);}
+const STEP_FIELDS={1:['nama','umur','pend'],2:['bidang','exp'],3:[],4:['dana','waktu']};
+function validate(p,only){let ok=true;let set=(id,m)=>{$('#e-'+id).textContent=m;if(m)ok=false;};
+  const chk=only?STEP_FIELDS[only]:['nama','umur','pend','bidang','exp','dana','waktu'];const set0=set;
+  set=(id,m)=>{if(chk.includes(id))set0(id,m);};
+  chk.forEach(i=>set0(i,''));
+  if(!p.nama)set('nama','Isi nama panggilan.');
+  const u=+p.umur;if(!p.umur||isNaN(u)||u<15||u>65)set('umur','Umur 15–65 tahun.');
+  if(p.pend==='')set('pend','Pilih pendidikan.');
+  if(!p.bidang)set('bidang','Pilih bidang.');
+  if(p.exp===''||+p.exp<0)set('exp','Tidak boleh negatif.');
+  if(p.dana===''||+p.dana<0)set('dana','Tidak boleh negatif.');
+  if(!p.waktu||+p.waktu<1)set('waktu','Minimal 1 bulan.');
+  $('#e-form').textContent=ok?'':'Ada isian yang perlu dicek.';return ok;}
+
+/* ===================== ENGINE ===================== */
+function analyse(p){
+  const umur=+p.umur,pend=+p.pend,exp=+p.exp,dana=+p.dana,waktu=+p.waktu;
+  const speed=p.jam>=4?0.6:p.jam<=1?1.4:1; // jam belajar memengaruhi lama belajar bahasa
+  return ROUTES.map(r=>{
+    let s=60;const fit=[],gap=[],blockers=[];
+    // umur
+    if(umur<r.age[0]||umur>r.age[1]){s-=45;blockers.push(`Umur ${umur} di luar rentang umum jalur ini (${r.age[0]}–${r.age[1]} th).`);}
+    else{s+=8;fit.push(`Umur ${umur} masuk rentang (${r.age[0]}–${r.age[1]} th).`);}
+    // pendidikan
+    if(pend<r.edu){s-=30;blockers.push(`Butuh pendidikan minimal ${EDU[r.edu]}.`);}
+    // bidang
+    const m=r.sectors[p.bidang];
+    if(p.bidang==='none'){ if(r.noSkill){s+=4;fit.push('Bisa dimulai tanpa skill khusus (dilatih).');} else {s-=25;gap.push('Jalur ini butuh skill/bidang jelas — ambil pelatihan keterampilan dulu.');} }
+    else if(m){s+=Math.round(18*m);fit.push(m>=1?'Bidangmu termasuk sektor utama jalur ini.':'Bidangmu bisa masuk, tapi lowongannya lebih sedikit.');}
+    else {s-=18;gap.push('Bidangmu jarang dibuka di jalur ini.');}
+    // pengalaman
+    if(r.exp>0){ if(exp>=r.exp){s+=8;fit.push(`Pengalaman ${exp} th memenuhi (min. ${r.exp} th).`);} else {s-=15;gap.push(`Butuh pengalaman ± ${r.exp} th (kamu ${exp} th).`);} }
+    else if(exp>=2){s+=4;fit.push(`Pengalaman ${exp} th jadi nilai plus saat wawancara.`);}
+    // bahasa
+    let langMonths=0;
+    for(const k in r.lang){const need=r.lang[k],have=p.lang[k]||0;
+      if(have>=need)fit.push(`Bahasa ${LANG_NAMES[k]} sudah cukup (${LANG_LEVELS[k][have]}).`);
+      else{const mo=Math.ceil((need-have)*MONTHS_PER_LEVEL[k]*speed);langMonths+=mo;s-=Math.min(22,(need-have)*7);
+        gap.push(`Naikkan bahasa ${LANG_NAMES[k]} dari "${LANG_LEVELS[k][have]}" ke "${LANG_LEVELS[k][need]}" (± ${mo} bln).`);}}
+    // sertifikat
+    if(p.sert.includes('bnsp')&&(r.id==='me'||r.id==='jp-ssw')){s+=6;fit.push('Sertifikat BNSP memperkuat bukti skill.');}
+    if(r.id==='sea'&&!p.sert.includes('bst')){s-=10;gap.push('Perlu sertifikat BST/STCW untuk pelaut.');}
+    if(r.id==='sea'&&p.sert.includes('bst')){s+=6;fit.push('Sudah punya BST/STCW.');}
+    if(r.id==='me'&&p.sert.includes('k3'))s+=3;
+    // dana
+    if(dana<r.cost[0]){s-=12;gap.push(`Dana persiapan kurang: perkiraan ${rp(r.cost[0],r.cost[1])}, kamu punya Rp ${dana} jt.`);}
+    else fit.push(`Dana Rp ${dana} jt cukup untuk perkiraan minimal (${rp(r.cost[0],r.cost[1])}).`);
+    // waktu
+    const months=Math.max(r.prep,Math.round(r.prep*0.5+langMonths));
+    if(months>waktu){s-=Math.min(15,(months-waktu)*1.5);gap.push(`Perkiraan siap berangkat ± ${months} bln — lebih lama dari targetmu (${waktu} bln).`);}
+    // minat
+    if(p.minat.includes(r.country)){s+=5;}
+    if(!p.sert.includes('paspor'))gap.push('Buat paspor (bisa sekalian di bulan pertama).');
+    s=Math.max(0,Math.min(100,Math.round(s)));
+    if(blockers.length)s=Math.min(s,25);
+    return {id:r.id,score:s,months,fit,gap,blockers};
+  }).sort((a,b)=>b.score-a.score);
+}
+
+function buildPlan(route,res,p){
+  const r=ROUTES.find(x=>x.id===route);const langKey=Object.keys(r.lang)[0];
+  const needLvl=LANG_LEVELS[langKey][r.lang[langKey]];const lName=LANG_NAMES[langKey];
+  const plan={
+    'jp-ssw':[`Mulai bahasa ${lName} target ${needLvl}; pilih sektor ujian skill yang sesuai bidangmu`,'Cek LPK/LPK-SO resmi (tab 2); minta jadwal JFT-Basic & ujian skill sektor','Latihan soal JFT + materi ujian skill; kumpulkan bukti pengalaman kerja','Ikut ujian JFT-Basic A2 / JLPT N4 dan ujian skill sektor','Matching & wawancara dengan perusahaan Jepang; siapkan CV bahasa Jepang (rirekisho)','Medical check-up, SKCK, COE & visa; daftar & ikut Orientasi Pra Penempatan (OPP)'],
+    'jp-tits':['Belajar Hiragana–Katakana + bahasa dasar (N5); latihan fisik','Seleksi masuk LPK resmi yang terdaftar (cek tab 2); minta rincian biaya tertulis','Pelatihan bahasa & budaya kerja di LPK; target N5→N4','Wawancara user Jepang (mensetsu); latihan tes fisik & matematika dasar','Kontrak, medical check-up, SKCK, proses COE','Visa, OPP, berangkat'],
+    'kr-eps':['Pantau pengumuman pendaftaran EPS-TOPIK di situs resmi KemenP2MI; mulai belajar Hangeul','Belajar materi EPS-TOPIK (reading & listening) ± 2 jam/hari','Latihan simulasi CBT; jaga kesehatan, cek buta warna','Daftar & ikut EPS-TOPIK sesuai jadwal resmi','Jika lulus: tes keterampilan & medical; unggah data ke sistem EPS','Tunggu dipilih pemberi kerja, kontrak (SLC), pelatihan pra-berangkat'],
+    'tw':['Pilih P3MI resmi (cek tab 2); minta rincian biaya & potongan gaji tertulis','Belajar Mandarin dasar untuk kerja (angka, instruksi, keselamatan)','Medical check-up, buat paspor, SKCK','Seleksi & wawancara pemberi kerja Taiwan','Tanda tangan perjanjian kerja (baca rincian potongan!)','OPP & berangkat'],
+    'me':['Rapikan bukti pengalaman (surat kerja, foto proyek, portofolio)','Ambil/perbarui sertifikat BNSP & K3 sesuai bidang','Latihan bahasa Inggris teknis untuk wawancara & trade test','Daftar ke P3MI resmi yang menyalurkan sektor formal; ikut trade test','Kontrak kerja tertulis, medical (GAMCA/serupa), visa kerja','OPP & berangkat'],
+    'de':[`Mulai bahasa Jerman intensif (target ${needLvl}); ini bagian terlama`,'Lanjut kursus Jerman; siapkan dokumen untuk penyetaraan ijazah','Terus kursus; cari lowongan Ausbildung/kerja langsung di situs resmi Jerman','Ujian Goethe/telc; kirim lamaran ke perusahaan Jerman','Wawancara online; terima kontrak Ausbildung/kerja','Ajukan visa ke Kedutaan Jerman; siapkan dana awal'],
+    'au-whv':['Ikut tes bahasa Inggris (IELTS/PTE) hingga skor syarat terpenuhi','Siapkan transkrip/ijazah kuliah & tabungan ± AUD 5.000','Ajukan surat rekomendasi ke Ditjen Imigrasi saat kuota dibuka','Apply visa 462 online; medical jika diminta','Riset kota & sektor (farm/hospitality) + siapkan CV ala Australia','Booking tiket & akomodasi awal'],
+    'sea':['Perkuat bahasa Inggris pelayanan / teknis','Ambil sertifikat BST/STCW & buku pelaut','Siapkan CV + video perkenalan; cek perusahaan crewing resmi (tab 2)','Wawancara dengan cruise line / agen resmi','Terima Letter of Employment; MCU pelaut & visa C1/D','Berangkat sesuai jadwal sign-on']
+  }[route];
+  return plan;
+}
+
+/* ===================== UANG (perkiraan kasar) ===================== */
+function money(r){const cost=(r.cost[0]+r.cost[1])/2,save=(r.save[0]+r.save[1])/2;
+  return {cost,save,be:Math.max(1,Math.ceil(cost/save)),net:Math.round(save*r.cm-cost)};}
+const LANG_NEED=r=>Object.keys(r.lang).map(k=>LANG_NAMES[k]+' '+LANG_LEVELS[k][r.lang[k]]).join(', ');
+const DOCS=['KTP & KK','Paspor (masa berlaku ≥ 18 bulan)','Ijazah & transkrip (+ terjemahan bila diminta)','SKCK','Surat izin keluarga (orang tua / pasangan)','Hasil medical check-up dari klinik yang ditunjuk','Sertifikat kompetensi & bahasa','Kepesertaan BPJS Ketenagakerjaan untuk PMI','Terdaftar resmi sebagai calon PMI di sistem KemenP2MI'];
+function setAi(id,text){[state.last,...state.history].forEach(h=>{if(h&&h.id===id)h.ai=text;});save();}
+function aiPayload(rep){const p=rep.profile;return{profile:{nama:p.nama,umur:+p.umur,pendidikan:EDU[+p.pend],bidang:$('#f-bidang').querySelector(`option[value="${p.bidang}"]`)?.textContent||p.bidang,pengalaman:+p.exp,
+bahasa:Object.keys(LANG_NAMES).map(k=>LANG_NAMES[k]+': '+LANG_LEVELS[k][p.lang[k]||0]).join(', '),dana:+p.dana,targetBulan:+p.waktu,jamBelajar:+p.jam},
+routes:rep.results.slice(0,3).map(x=>{const r=ROUTES.find(y=>y.id===x.id);return{nama:r.name,skor:x.score,siapBulan:x.months,biaya:rp(r.cost[0],r.cost[1]),cocok:x.fit,gap:[...x.blockers,...x.gap]};})};}
+function aiCard(rep){
+const out=el('div',{class:'out','aria-live':'polite'},rep.ai||'');
+const btn=el('button',{class:'btn primary',type:'button'},rep.ai?'Buat ulang analisis':'Buat analisis AI untuk saya');
+const note=el('p',{class:'legend'},'AI menulis penjelasan personal dari hasil report-mu. Bukan nasihat hukum; tetap cek syarat ke sumber resmi.');
+btn.onclick=async()=>{btn.disabled=true;const old=btn.textContent;btn.textContent='Sedang menganalisis…';out.textContent='';
+try{const r=await fetch(AI_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(aiPayload(rep))});
+const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Gagal membuat analisis.');
+out.textContent=j.text;rep.ai=j.text;setAi(rep.id,j.text);btn.textContent='Buat ulang analisis';}
+catch(e){out.textContent='⚠️ '+(e.message||'Gagal membuat analisis.');btn.textContent=old;}finally{btn.disabled=false;}};
+return el('div',{class:'card ai'},el('h2',null,'🤖 Analisis AI personal'),note,el('div',{class:'btns noprint'},btn),out);}
+function setDone(id,key,val){[state.last,...state.history].forEach(h=>{if(h&&h.id===id){h.done=h.done||{};if(val)h.done[key]=true;else delete h.done[key];}});save();}
+
+/* ===================== RENDER RESULT ===================== */
+function renderResult(rep){
+  const box=$('#result');box.replaceChildren();if(!rep)return;
+  const p=rep.profile,res=rep.results,top=res.slice(0,3);
+  const best=top[0];const bestR=ROUTES.find(x=>x.id===best.id);
+  const head=el('div',{class:'card'},
+    el('h2',null,`Report untuk ${p.nama}`),
+    el('p',{class:'sub'},`Dibuat ${new Date(rep.createdAt).toLocaleString('id-ID')} · ${p.umur} th · ${EDU[+p.pend]} · bidang: ${$('#f-bidang').querySelector(`option[value="${p.bidang}"]`)?.textContent||p.bidang}`),
+    best.score<40?el('div',{class:'notice',style:'margin-top:8px'},'Belum ada jalur yang benar-benar cocok sekarang. Fokus tutup gap di bawah (bahasa / skill / dana) lalu cek ulang. Lebih baik siap dulu daripada bayar LPK dan gagal di seleksi.'):
+    el('p',null,'Jalur paling realistis untukmu: ',el('b',null,bestR.name),` — perkiraan siap berangkat ± ${best.months} bulan.`)
+  );
+  box.appendChild(head);
+  if(AI_API_URL)box.appendChild(aiCard(rep));
+
+  top.forEach((x,i)=>{
+    const r=ROUTES.find(y=>y.id===x.id);
+    const cls=x.score>=70?'b-ok':x.score>=45?'b-warn':'b-bad';
+    const lbl=x.score>=70?'Cocok':x.score>=45?'Bisa, perlu persiapan':'Berat';
+    box.appendChild(el('div',{class:'route'+(i===0?' best':'')},
+      el('div',{class:'rhead'},
+        el('div',null,i===0?el('span',{class:'badge b-acc'},'Rekomendasi #1'):el('span',{class:'badge b-acc'},'Alternatif #'+(i+1)),' ',el('div',{class:'rname'},r.name),el('span',{class:'badge '+cls},lbl)),
+        el('div',{style:'text-align:right'},el('div',{class:'score'},x.score),el('div',{class:'legend'},'skor kecocokan / 100'))),
+      el('div',{class:'bar',role:'img','aria-label':'Skor '+x.score},el('span',{style:'width:'+x.score+'%'})),
+      el('p',{style:'margin:4px 0;font-size:.92rem'},r.why),
+      el('div',{class:'facts'},
+        el('div',{class:'fact'},el('b',null,'Siap berangkat'),`± ${x.months} bulan`),
+        el('div',{class:'fact'},el('b',null,'Perkiraan biaya'),rp(r.cost[0],r.cost[1])),
+        el('div',{class:'fact'},el('b',null,'Perkiraan gaji'),r.salary),
+        el('div',{class:'fact'},el('b',null,'Kontrak'),r.contract)),
+      (()=>{const m=money(r);return el('div',{class:'facts'},
+        el('div',{class:'fact'},el('b',null,'Perkiraan tabungan'),el('span',{class:'money'},`Rp ${r.save[0]}–${r.save[1]} jt / bln`)),
+        el('div',{class:'fact'},el('b',null,'Balik modal'),`± ${m.be} bulan kerja`),
+        el('div',{class:'fact'},el('b',null,'Bahasa wajib'),LANG_NEED(r)));})(),
+      el('div',{class:'legend'},'Ujian/seleksi: '+r.test),
+      x.blockers.length?el('div',null,el('h3',null,'⛔ Penghalang'),el('ul',{class:'clean gap'},x.blockers.map(t=>el('li',null,t)))):null,
+      el('div',{class:'grid two'},
+        el('div',null,el('h3',null,'✅ Yang sudah cocok'),x.fit.length?el('ul',{class:'clean fit'},x.fit.map(t=>el('li',null,t))):el('p',{class:'legend'},'—')),
+        el('div',null,el('h3',null,'🔧 Gap yang harus ditutup'),x.gap.length?el('ul',{class:'clean gap'},x.gap.map(t=>el('li',null,t))):el('p',{class:'legend'},'Tidak ada gap besar.'))),
+      el('p',{class:'notice',style:'margin:10px 0 0'},'⚠️ '+r.note)
+    ));
+  });
+
+  // perbandingan berdampingan
+  const TR=top.map(x=>({x,r:ROUTES.find(y=>y.id===x.id)}));
+  const rowsCmp=[['Skor kecocokan',o=>String(o.x.score)],['Siap berangkat',o=>`± ${o.x.months} bln`],['Perkiraan biaya',o=>rp(o.r.cost[0],o.r.cost[1])],
+    ['Tabungan / bulan',o=>`Rp ${o.r.save[0]}–${o.r.save[1]} jt`],['Balik modal',o=>`± ${money(o.r).be} bln kerja`],
+    ['Kontrak',o=>o.r.contract],['Bahasa wajib',o=>LANG_NEED(o.r)],['Gap yang harus ditutup',o=>String(o.x.gap.length+o.x.blockers.length)]];
+  box.appendChild(el('div',{class:'card'},el('h2',null,'⚖️ Bandingkan 3 jalur teratas'),
+    el('div',{class:'scroll'},el('table',{class:'cmp'},
+      el('thead',null,el('tr',null,el('th',null,''),TR.map((o,i)=>el('th',null,(i===0?'#1 ':'#'+(i+1)+' ')+o.r.name)))),
+      el('tbody',null,rowsCmp.map(([lbl,f])=>el('tr',null,el('td',null,lbl),TR.map((o,i)=>el('td',{class:i===0?'top':''},f(o)))))))),
+    el('p',{class:'legend',style:'margin-top:8px'},'Tabungan = perkiraan kasar sisa gaji setelah biaya hidup, dalam juta rupiah. Balik modal = biaya persiapan ÷ tabungan per bulan. Angka bisa sangat berbeda tergantung perusahaan, lembur & kurs.')));
+
+  // kenapa bukan jalur lain
+  box.appendChild(el('div',{class:'card'},el('h2',null,'🔎 Kenapa bukan jalur lain?'),
+    el('p',{class:'legend'},'Transparan: ini alasan 5 jalur lainnya ada di bawah.'),
+    res.slice(3).map(x=>{const r=ROUTES.find(y=>y.id===x.id);const why=[...x.blockers,...x.gap].slice(0,3);
+      return el('details',{class:'other'},el('summary',null,el('span',null,r.name),el('span',{class:'badge '+(x.score>=45?'b-warn':'b-bad')},'skor '+x.score)),
+        el('ul',{class:'clean gap'},(why.length?why:['Cocok, tapi skornya kalah dari 3 jalur di atas.']).map(t=>el('li',null,t))));})));
+
+  // checklist progres (rencana + dokumen)
+  const plan=buildPlan(best.id,best,p);const done=rep.done||{};
+  const items=[...plan.map((t,i)=>({k:'p'+i,lbl:'Bulan '+(i+1),t})),...DOCS.map((t,i)=>({k:'d'+i,lbl:'Dokumen',t}))];
+  const prog=el('div',{class:'bar',role:'progressbar','aria-label':'Progres persiapan'},el('span',{style:'width:0%'}));const progTxt=el('b',null,'');
+  const upd=()=>{const n=items.filter(it=>(rep.done||{})[it.k]).length;const pc=Math.round(n/items.length*100);prog.firstChild.style.width=pc+'%';progTxt.textContent=`${n}/${items.length} langkah selesai (${pc}%)`;};
+  box.appendChild(el('div',{class:'card'},
+    el('h2',null,'🗓️ Rencana 6 bulan & checklist — '+bestR.name),
+    el('p',{class:'legend'},`Centang yang sudah beres — progresmu tersimpan di perangkat ini. Disesuaikan dengan waktu belajar ± ${p.jam} jam/hari.`),
+    progTxt,prog,
+    items.map(it=>{const cb=el('input',{type:'checkbox'});cb.checked=!!done[it.k];const row=el('label',{class:'todo'+(cb.checked?' done':'')},cb,el('span',null,el('b',null,it.lbl),' ',it.t));
+      cb.addEventListener('change',()=>{rep.done=rep.done||{};if(cb.checked)rep.done[it.k]=true;else delete rep.done[it.k];setDone(rep.id,it.k,cb.checked);row.classList.toggle('done',cb.checked);upd();});return row;})
+  ));
+  upd();
+
+  // pertanyaan & aksi
+  box.appendChild(el('div',{class:'card'},
+    el('h2',null,'❓ 7 pertanyaan wajib sebelum bayar LPK / agen'),
+    el('ol',{class:'clean'},['Apa nomor izin resmi lembaga ini, dan bisa saya cek di mana?','Berapa total biaya, rinciannya apa saja, dan dibayar ke rekening atas nama siapa?','Biaya apa yang dikembalikan kalau saya tidak lolos seleksi?','Siapa calon pemberi kerja di luar negeri, dan kapan wawancaranya?','Visa apa yang dipakai? (harus visa kerja, bukan turis)','Ada potongan gaji setelah berangkat? Berapa dan berapa lama?','Boleh saya bicara langsung dengan 2–3 alumni yang sudah berangkat?'].map(t=>el('li',null,t))),
+    el('div',{class:'btns noprint'},
+      el('button',{class:'btn primary',type:'button',id:'btnGoLpk'},'Cek LPK/agen saya →'),
+      el('button',{class:'btn',type:'button',id:'btnWa'},'Bagikan ke WhatsApp'),
+      el('button',{class:'btn',type:'button',id:'btnPrompt'},'Salin prompt untuk ChatGPT/Gemini'),
+      el('button',{class:'btn',type:'button',id:'btnPrint'},'Simpan PDF / Cetak'),
+      el('button',{class:'btn',type:'button',id:'btnEdit'},'Ubah profil'))
+  ));
+  $('#btnGoLpk').onclick=()=>selectTab('lpk');
+  $('#btnPrint').onclick=()=>window.print();
+  $('#btnEdit').onclick=()=>{$('#form').style.display='';showStep(1);$('#form').scrollIntoView({behavior:'smooth'});};
+  $('#btnPrompt').onclick=()=>copyPrompt(rep);
+  $('#btnWa').onclick=()=>{const t=`Hasil cek Peta Kerja Luar Negeri:\n`+top.map((x,i)=>`#${i+1} ${ROUTES.find(y=>y.id===x.id).name} (skor ${x.score}, siap ± ${x.months} bln)`).join('\n')+`\n\nCek jalurmu juga: https://ahend84.orderhero.id/page/peta-kerja-luar-negeri`;
+    window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');};
+}
+
+function copyPrompt(rep){
+  const p=rep.profile,b=ROUTES.find(x=>x.id===rep.results[0].id);
+  const langs=Object.keys(LANG_NAMES).map(k=>`${LANG_NAMES[k]}: ${LANG_LEVELS[k][p.lang[k]||0]}`).join(', ');
+  const txt=`Kamu adalah konsultan penempatan kerja luar negeri yang netral (tidak berafiliasi dengan LPK/agen mana pun).
+Profil saya: umur ${p.umur}, pendidikan ${EDU[+p.pend]}, bidang ${p.bidang}, pengalaman ${p.exp} tahun, sertifikat: ${p.sert.join(', ')||'-'}.
+Bahasa: ${langs}. Dana persiapan Rp ${p.dana} juta. Target berangkat dalam ${p.waktu} bulan, waktu belajar ±${p.jam} jam/hari.
+Hasil cek awal: jalur terbaik "${b.name}", alternatif: ${rep.results.slice(1,3).map(x=>ROUTES.find(y=>y.id===x.id).name).join('; ')}.
+Tolong: (1) cek ulang apakah syarat jalur ini masih berlaku saat ini, (2) buat jadwal belajar mingguan 12 minggu pertama yang spesifik, (3) daftar lowongan/posisi yang cocok dengan bidang saya, (4) red flag penipuan khusus jalur ini. Sertakan sumber resmi untuk setiap syarat.`;
+  const done=()=>toast('Prompt disalin. Tempel di ChatGPT/Gemini.');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>fallbackCopy(txt,done));else fallbackCopy(txt,done);
+}
+function fallbackCopy(t,cb){const ta=el('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb();}catch(e){toast('Gagal menyalin.');}ta.remove();}
+
+/* ===================== LPK CHECKER ===================== */
+function renderLpk(){
+  const list=$('#lpkList');list.replaceChildren();
+  RED_FLAGS.forEach((f,i)=>{const id='rf'+i;const cb=el('input',{type:'checkbox',id});cb.checked=!!(state.lpk.flags||[]).includes(i);
+    list.appendChild(el('label',{class:'check',for:id},cb,el('span',null,f.t,f.w===3?el('span',{class:'badge b-bad',style:'margin-left:6px'},'fatal'):null)));});
+  $('#lpk-nama').value=state.lpk.nama||'';
+  if(state.lpk.done)showLpkResult();
+}
+function showLpkResult(){
+  const flags=[...document.querySelectorAll('#lpkList input')].map((c,i)=>c.checked?i:-1).filter(i=>i>=0);
+  const nama=$('#lpk-nama').value.trim()||'Lembaga ini';
+  state.lpk={nama:$('#lpk-nama').value.trim(),flags,done:true};save();
+  const fatal=flags.some(i=>RED_FLAGS[i].w===3);
+  const pts=flags.reduce((a,i)=>a+RED_FLAGS[i].w,0);
+  const lvl=fatal||pts>=5?['TINGGI','b-bad','Jangan bayar apa pun. Laporkan & cari lembaga lain yang resmi.']:pts>=2?['SEDANG','b-warn','Minta semua janji & rincian biaya secara tertulis, cek izinnya dulu sebelum transfer.']:['RENDAH','b-ok','Tidak ada tanda bahaya yang dicentang. Tetap cek izin resmi & kontrak tertulis.'];
+  const out=$('#lpkResult');out.replaceChildren(
+    el('div',{class:'route'},
+      el('div',{class:'rhead'},el('div',null,el('div',{class:'rname'},nama),el('span',{class:'legend'},`${flags.length} tanda bahaya dicentang`)),
+        el('div',{style:'text-align:right'},el('div',{class:'legend'},'Risiko'),el('span',{class:'badge '+lvl[1],style:'font-size:1rem'},lvl[0]))),
+      el('p',null,lvl[2]),
+      el('h3',null,'Cara cek resmi'),
+      el('ul',{class:'clean'},['Cari nama perusahaan penempatan (P3MI) di situs resmi KemenP2MI / BP2MI.','Untuk LPK: cek izin di Disnaker kabupaten/kota setempat.','Jalur Korea (EPS) hanya lewat pemerintah — tidak ada "agen jalur cepat".','Datangi kantornya langsung dan minta bertemu alumni.','Ragu? Hubungi layanan pengaduan KemenP2MI/BP2MI sebelum transfer.'].map(t=>el('li',null,t)))));
+}
+
+/* ===================== HISTORY ===================== */
+function renderHist(){
+  const box=$('#histList');box.replaceChildren();
+  if(!state.history.length){box.appendChild(el('div',{class:'empty'},'Belum ada report. Isi profil di tab "Cek Jalur" untuk membuat report pertamamu.'));return;}
+  state.history.forEach(h=>{const b=ROUTES.find(x=>x.id===h.results[0].id);
+    box.appendChild(el('div',{class:'hist'},
+      el('div',null,el('b',null,h.profile.nama),' · ',el('span',{class:'legend'},new Date(h.createdAt).toLocaleString('id-ID')),el('div',{class:'legend'},`#1 ${b.name} (skor ${h.results[0].score})`)),
+      el('div',{class:'btns',style:'margin:0'},
+        el('button',{class:'btn small',type:'button','data-open':h.id},'Buka'),
+        el('button',{class:'btn small',type:'button','data-del':h.id},'Hapus'))));});
+}
+function openReport(id){const h=state.history.find(x=>x.id===id);if(!h)return;fillForm(h.profile);state.last=h;save();selectTab('cek');$('#form').style.display='none';renderResult(h);window.scrollTo({top:0,behavior:'smooth'});}
+let undoItem=null;
+function delReport(id){const i=state.history.findIndex(x=>x.id===id);if(i<0)return;undoItem={item:state.history[i],i};state.history.splice(i,1);save();renderHist();
+  const t=$('#toast');t.replaceChildren('Report dihapus. ');const u=el('button',{class:'btn small',type:'button',style:'pointer-events:auto;margin-left:6px'},'Urungkan');
+  u.onclick=()=>{if(undoItem){state.history.splice(undoItem.i,0,undoItem.item);undoItem=null;save();renderHist();t.classList.remove('show');}};t.appendChild(u);t.style.pointerEvents='auto';t.classList.add('show');
+  clearTimeout(toast._t);toast._t=setTimeout(()=>{t.classList.remove('show');t.style.pointerEvents='none';},5000);}
+
+function exportJson(){download('peta-kerja-luar-negeri.json',JSON.stringify({app:'peta-kerja-luar-negeri',version:1,history:state.history},null,2),'application/json');}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function exportCsv(){const rows=[['tanggal','nama','umur','pendidikan','bidang','pengalaman_th','dana_jt','target_bln','jalur_1','skor_1','siap_bln_1','jalur_2','skor_2','jalur_3','skor_3']];
+  state.history.forEach(h=>{const p=h.profile,r=h.results;const n=i=>ROUTES.find(x=>x.id===r[i].id).name;
+    rows.push([new Date(h.createdAt).toISOString(),p.nama,p.umur,EDU[+p.pend],p.bidang,p.exp,p.dana,p.waktu,n(0),r[0].score,r[0].months,n(1),r[1].score,n(2),r[2].score]);});
+  download('peta-kerja-luar-negeri.csv','﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv');}
+function importJson(file){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);const list=Array.isArray(d)?d:d.history;
+    if(!Array.isArray(list))throw 0;const valid=list.filter(h=>h&&h.id&&h.profile&&Array.isArray(h.results)&&h.results.length>=3&&h.results.every(r=>ROUTES.some(x=>x.id===r.id)));
+    if(!valid.length){toast('File tidak berisi report yang valid.');return;}
+    const replace=confirm(`Ditemukan ${valid.length} report.\nOK = ganti semua riwayat\nBatal = gabungkan dengan riwayat sekarang`);
+    if(replace)state.history=valid;else{const ids=new Set(state.history.map(h=>h.id));valid.forEach(h=>{if(!ids.has(h.id))state.history.push(h);});}
+    state.history.sort((a,b)=>b.createdAt-a.createdAt);save();renderHist();toast('Import berhasil.');}catch(e){toast('File JSON tidak valid.');}};fr.readAsText(file);}
+
+/* ===================== TABS ===================== */
+function selectTab(name){['cek','lpk','hist'].forEach(n=>{const on=n===name;$('#t-'+n).setAttribute('aria-selected',on);$('#p-'+n).hidden=!on;});if(name==='hist')renderHist();}
+
+/* ===================== WIZARD ===================== */
+let step=1;
+function showStep(n){step=n;document.querySelectorAll('fieldset.step').forEach(f=>f.hidden=+f.dataset.step!==n);
+  $('#wizLbl').textContent=`Langkah ${n} dari 4`;$('#wizFill').style.width=(n*25)+'%';$('#wizBar').setAttribute('aria-valuenow',n);
+  $('#btnBack').hidden=n===1;$('#btnNext').hidden=n===4;$('#btnSubmit').hidden=n!==4;$('#e-form').textContent='';
+  const f=document.querySelector(`fieldset.step[data-step="${n}"] input,fieldset.step[data-step="${n}"] select`);if(f&&document.activeElement&&document.activeElement.closest('#form'))f.focus();}
+$('#btnNext').onclick=()=>{if(validate(readForm(),step))showStep(step+1);};
+$('#btnBack').onclick=()=>showStep(step-1);
+
+/* ===================== EVENTS ===================== */
+$('#form').addEventListener('submit',e=>{e.preventDefault();const p=readForm();if(!validate(p)){for(let n=1;n<=4;n++){if(STEP_FIELDS[n].some(id=>$('#e-'+id).textContent)){showStep(n);break;}}validate(p,step);return;}
+  const rep={id:uid(),createdAt:Date.now(),profile:p,results:analyse(p)};state.last=rep;state.history.unshift(rep);state.history=state.history.slice(0,50);save();
+  $('#form').style.display='none';renderResult(rep);window.scrollTo({top:0,behavior:'smooth'});if(memoryOnly)toast('Penyimpanan browser tidak tersedia — report hanya ada di sesi ini.');});
+$('#btnContoh').onclick=()=>{fillForm({nama:'Andi',umur:27,pend:'2',bidang:'listrik',exp:4,sert:['bnsp','k3'],lang:{jp:0,kr:0,en:1,de:0,zh:0},dana:15,waktu:9,jam:2,minat:['jp','me']});showStep(4);toast('Contoh profil diisi — cek lalu tekan "Buat report".');};
+$('#btnReset').onclick=()=>{$('#form').reset();document.querySelectorAll('.err').forEach(e=>e.textContent='');showStep(1);};
+$('#btnLpk').onclick=showLpkResult;
+$('#btnLpkReset').onclick=()=>{state.lpk={};save();renderLpk();$('#lpkResult').replaceChildren();};
+$('#histList').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');if(o)openReport(o.dataset.open);if(d)delReport(d.dataset.del);});
+$('#btnExport').onclick=exportJson;$('#btnCsv').onclick=exportCsv;
+$('#fileImport').addEventListener('change',e=>{if(e.target.files[0])importJson(e.target.files[0]);e.target.value='';});
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>selectTab(t.id.slice(2))));
+document.querySelector('.tabs').addEventListener('keydown',e=>{const tabs=[...document.querySelectorAll('.tab')];const i=tabs.indexOf(document.activeElement);if(i<0)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();n.click();}});
+
+/* ===================== INIT ===================== */
+load();
+if(state.last){fillForm(state.last.profile);$('#form').style.display='none';renderResult(state.last);}
+renderLpk();
+</script>
+</body>
+</html>
