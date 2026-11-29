@@ -118,7 +118,7 @@ export default async function handler(req, res) {
     if (!r.ok) {
       const detail = (await r.text()).slice(0, 300);
       console.error('AI Gateway error', r.status, detail);
-      return res.status(502).json({ error: 'Layanan AI sedang bermasalah. Coba lagi sebentar lagi.' });
+      return res.status(502).json({ error: 'Layanan AI sedang bermasalah. Coba lagi sebentar lagi.', kode: r.status });
     }
     const j = await r.json();
     const text = j?.choices?.[0]?.message?.content;
