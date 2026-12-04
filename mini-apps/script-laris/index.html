@@ -66,6 +66,31 @@ ol.hooks button{min-height:40px;padding:6px 10px;font-size:13px}
 .jump{display:none}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.out{order:-1}.jump{display:inline-flex}}
 @media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}.beat{grid-template-columns:72px minmax(0,1fr);gap:8px}}
+.bank{display:grid;gap:10px}
+.bk{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px;background:var(--bg)}
+.bk.on{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--yel)}
+.bk q{font:800 18px/1.3 Archivo,sans-serif;quotes:none}
+.bk small{color:var(--mute);font-size:14px}
+.bk .seg button{flex:0 0 auto;min-height:40px;font-size:14px;padding:6px 12px}
+.ed{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline;margin-bottom:10px}
+.ed h3{margin:0}
+.tag{font-size:13px;background:var(--yel);color:#141414;border-radius:999px;padding:3px 10px;font-weight:600;white-space:nowrap}
+.used{font-size:14px;margin:0 0 10px;color:var(--mute)}
+.used button{min-height:36px;padding:4px 10px;font-size:13px;margin-left:6px}
+.tp{position:fixed;inset:0;background:#000;color:#fff;z-index:20;display:none;flex-direction:column}
+.tp.open{display:flex}
+.tp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(3vw,12px);background:#141414;border-bottom:1px solid #333}
+.tp-bar button{background:#222;color:#fff;border-color:#444;min-height:44px}
+.tp-bar button.pri{background:var(--yel);color:#141414;border-color:var(--yel)}
+.tp-bar label{margin:0;font-size:14px;display:flex;align-items:center;gap:8px;color:#ccc}
+.tp-bar input[type=range]{width:110px;min-height:0;padding:0;accent-color:var(--yel)}
+.tp-view{flex:1;overflow:hidden;position:relative}
+.tp-text{padding:45vh max(6vw,16px) 70vh;font:800 var(--fs,40px)/1.3 Archivo,sans-serif;max-width:1100px;margin:0 auto;will-change:transform}
+.tp-text p{margin:0 0 1.1em}
+.tp-text span{display:block;font:600 15px Inter,sans-serif;color:var(--yel);margin-bottom:6px}
+.tp-line{position:absolute;left:0;right:0;top:38%;height:2px;background:color-mix(in srgb,var(--yel) 55%,transparent);pointer-events:none}
+.tp-count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:800 140px Archivo,sans-serif;color:var(--yel);background:#000c}
+.tp-count.on{display:flex}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -124,6 +149,7 @@ ol.hooks button{min-height:40px;padding:6px 10px;font-size:13px}
     </div>
     <div class="card" id="card"></div>
     <div class="bar">
+      <button type="button" class="pri" id="tpOpen">Mode teleprompter</button>
       <button type="button" id="copyScript">Salin script</button>
       <a class="btn" id="wa" href="#">Kirim ke WhatsApp</a>
       <a class="btn jump" href="#formTitle">Ganti data produk</a>
@@ -132,6 +158,12 @@ ol.hooks button{min-height:40px;padding:6px 10px;font-size:13px}
     <div class="sec">
       <h3>Cek kata rawan</h3>
       <div id="warns"></div>
+    </div>
+    <div class="sec">
+      <div class="ed"><h3>Bank Hook Laris</h3><span class="tag" id="edisi"></span></div>
+      <p class="used" id="used"></p>
+      <div class="bank" id="bank"></div>
+      <p class="note" id="bankNote" style="margin-top:10px"></p>
     </div>
     <div class="sec">
       <h3>10 hook pembuka</h3>
@@ -145,6 +177,17 @@ ol.hooks button{min-height:40px;padding:6px 10px;font-size:13px}
   </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
+<div class="tp" id="tp" role="dialog" aria-modal="true" aria-label="Teleprompter">
+  <div class="tp-bar">
+    <button type="button" class="pri" id="tpPlay">Mulai (3-2-1)</button>
+    <button type="button" id="tpTop">Ulang</button>
+    <label for="tpSpeed">Kecepatan <input type="range" id="tpSpeed" min="10" max="120" value="45"></label>
+    <label for="tpSize">Ukuran <input type="range" id="tpSize" min="26" max="72" value="40"></label>
+    <button type="button" id="tpMir" aria-pressed="false">Cermin</button>
+    <button type="button" id="tpClose" style="margin-left:auto">Tutup</button>
+  </div>
+  <div class="tp-view" id="tpView"><div class="tp-text" id="tpText"></div><div class="tp-line"></div><div class="tp-count" id="tpCount"></div></div>
+</div>
 
 <script>
 {
@@ -173,6 +216,28 @@ const RISKY=[
   [/tanpa efek samping|aman untuk semua/i,'"Tanpa efek samping" adalah klaim medis. Lebih aman: "sudah terdaftar BPOM".'],
   [/pemutih|langsung putih|kurus/i,'Klaim pemutih atau penurun berat badan termasuk kategori sensitif. Periksa izin dan aturan platform.']
 ];
+
+/* Bank Hook Laris: pola hook kurasi. Perbarui tiap minggu: ganti BANK.edisi dan isi items.
+   {p}=produk {m}=masalah {b}=keunggulan utama {h}=harga {t}=target {n}=jenis barang. kat:'semua' atau kunci CATS. */
+const BANK={edisi:'Edisi 1 · Desember 2026',items:[
+  {kat:'semua',pola:'Aku kira {p} ini overrated. Ternyata aku salah.',kenapa:'Pengakuan salah memancing rasa penasaran dan terasa jujur.'},
+  {kat:'semua',pola:'Komentar paling banyak di video aku: "kak, link {n} itu dong." Ini dia.',kenapa:'Menunjukkan permintaan sosial tanpa klaim angka.'},
+  {kat:'semua',pola:'Jangan checkout {n} lain dulu, bandingin sama ini.',kenapa:'Menahan penonton yang sedang dalam mode belanja.'},
+  {kat:'semua',pola:'Barang {h} yang bikin {t} berhenti ngeluh {m}.',kenapa:'Harga + masalah dalam satu kalimat, langsung ke inti.'},
+  {kat:'semua',pola:'Tiga detik aja: lihat bedanya.',kenapa:'Janji singkat, cocok untuk demo visual yang kuat.'},
+  {kat:'fashion',pola:'Outfit kerja 5 hari, cuma modal {p}.',kenapa:'Format seri (mix and match) bikin penonton nonton sampai habis.'},
+  {kat:'fashion',pola:'Tes remas: {p} vs kemeja biasa.',kenapa:'Uji perbandingan yang bisa dilihat, bukan cuma diceritakan.'},
+  {kat:'skincare',pola:'Rutinitas pagi 60 detik pakai {p}.',kenapa:'Rutinitas lebih aman dari klaim hasil dan mudah ditiru.'},
+  {kat:'skincare',pola:'Tekstur {p} kalau dilihat dari dekat.',kenapa:'Close-up tekstur menjual tanpa janji hasil.'},
+  {kat:'dapur',pola:'Cara aku beresin {m} dalam satu menit.',kenapa:'Masalah rumah tangga sehari-hari, demo cepat.'},
+  {kat:'dapur',pola:'Alat dapur yang nggak aku sangka bakal kepakai tiap hari.',kenapa:'Kejutan kecil yang relevan.'},
+  {kat:'gadget',pola:'Spek di atas kertas vs dipakai beneran: {p}.',kenapa:'Penonton gadget suka bukti nyata, bukan brosur.'},
+  {kat:'makanan',pola:'Rating jujur {p}, dari 1 sampai 10.',kenapa:'Format rating membuat orang menunggu angka di akhir.'},
+  {kat:'makanan',pola:'Dengerin suaranya dulu.',kenapa:'Hook suara (ASMR) kuat untuk camilan.'},
+  {kat:'anak',pola:'Ibu-ibu yang anaknya susah diatur, ini yang bantu aku.',kenapa:'Bicara langsung ke situasi ibu, tanpa klaim berlebihan.'},
+  {kat:'kesehatan',pola:'Rutinitas aku setelah kerja seharian, pakai {p}.',kenapa:'Fokus pada kebiasaan, bukan klaim menyembuhkan.'},
+  {kat:'lainnya',pola:'Barang random di keranjang aku yang ternyata paling kepakai.',kenapa:'Gaya "barang random" mudah dicoba untuk produk apa pun.'}
+]};
 
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
 const num=v=>{const n=parseInt(String(v||'').replace(/[^\d]/g,''),10);return isNaN(n)?0:n};
@@ -276,13 +341,19 @@ function scriptText(s,dur){
   return `${s.name} (${dur} detik)\n\n`+s.beats.map(b=>`[${b.t}]\nUcapkan: ${b.say}\nShot: ${b.shot}`).join('\n\n');
 }
 
-window.ScriptLaris={generate,scan,normalize,rp};
+function bankFor(inp){
+  const d=normalize(inp),key=CATS[inp.kat]?inp.kat:'lainnya';
+  const fill=t=>cap(t.replace(/\{p\}/g,d.produk).replace(/\{m\}/g,d.masalah).replace(/\{b\}/g,d.man[0]).replace(/\{t\}/g,d.target).replace(/\{n\}/g,d.c.noun).replace(/\{h\}/g,d.harga?rp(d.harga):'murah'));
+  return BANK.items.filter(x=>x.kat===key||x.kat==='semua').sort((a,b)=>(a.kat==='semua')-(b.kat==='semua')).map(x=>({text:fill(x.pola),kenapa:x.kenapa}));
+}
+
+window.ScriptLaris={generate,scan,normalize,rp,bankFor};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='scriptLaris.v1';
 const SAMPLE={produk:'Kemeja linen oversize',kat:'fashion',harga:'89000',coret:'149000',manfaat:'adem dipakai seharian\nnggak gampang kusut\nbisa dipakai kerja atau hangout',masalah:'',target:'cewek yang kerja kantoran',plat:'tiktok',gaya:'santai',dur:'30'};
-let st={...SAMPLE},seed=1,tab=0,res=null;
+let st={...SAMPLE},seed=1,tab=0,res=null,hookOv='';
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.inp){st={...SAMPLE,...s.inp};seed=s.seed||1}}catch(e){}
 
 $('kat').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('');
@@ -297,6 +368,7 @@ async function copy(text){try{await navigator.clipboard.writeText(text);toast('T
 function render(){
   fields.forEach(k=>{st[k]=$(k).value});
   res=generate(st,seed);
+  if(hookOv)res.scripts.forEach(x=>{x.beats[0].say=hookOv});
   try{localStorage.setItem(KEY,JSON.stringify({inp:st,seed}))}catch(e){}
   document.querySelectorAll('#plat button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.plat));
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===tab));
@@ -305,6 +377,11 @@ function render(){
     s.beats.map(b=>`<div class="beat ${b.kind}"><div class="t">${esc(b.t)}</div><div><div class="say">${esc(b.say)}</div><div class="shot"><b>Shot:</b> ${esc(b.shot)}</div></div></div>`).join('');
   $('hooks').innerHTML=res.hooks.map((h,i)=>`<li><span>${esc(h)}</span><button type="button" data-h="${i}">Salin</button></li>`).join('');
   $('cap').textContent=res.caption;
+  const bk=bankFor(st);
+  $('edisi').textContent=BANK.edisi;
+  $('bank').innerHTML=bk.map((x,i)=>`<div class="bk${x.text===hookOv?' on':''}"><q>${esc(x.text)}</q><small>Kenapa jalan: ${esc(x.kenapa)}</small><div class="seg"><button type="button" data-use="${i}">${x.text===hookOv?'Sedang dipakai':'Pakai di script'}</button><button type="button" data-cb="${i}">Salin</button></div></div>`).join('');
+  $('used').innerHTML=hookOv?`Hook script diganti dari Bank. <button type="button" id="unuse">Kembalikan</button>`:'Pilih pola untuk menggantikan hook di ketiga script.';
+  $('bankNote').textContent=`${bk.length} pola untuk kategori ${normalize(st).c.label}. Pola hasil kurasi dan diperbarui tiap edisi, bukan data penjualan.`;
   $('warns').innerHTML=res.warnings.length?res.warnings.map(w=>`<p class="warn">${esc(w)}</p>`).join(''):'<p class="ok">Aman: tidak ada kata rawan di data produkmu.</p>';
   $('wa').href='https://wa.me/?text='+encodeURIComponent(scriptText(s,d.dur));
 }
@@ -318,6 +395,41 @@ $('reset').addEventListener('click',()=>{fields.forEach(k=>{if(!['kat','gaya','d
 $('hooks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)copy(res.hooks[+b.dataset.h])});
 $('copyScript').addEventListener('click',()=>copy(scriptText(res.scripts[tab],normalize(st).dur)));
 $('copyCap').addEventListener('click',()=>copy(res.caption));
+$('bank').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const bk=bankFor(st);
+  if(b.dataset.cb)copy(bk[+b.dataset.cb].text);
+  if(b.dataset.use){hookOv=bk[+b.dataset.use].text;render();toast('Hook dipakai di script');$('card').scrollIntoView({behavior:'smooth',block:'start'})}});
+$('used').addEventListener('click',e=>{if(e.target.id==='unuse'){hookOv='';render()}});
+$('kat').addEventListener('change',()=>{hookOv='';render()});
+
+/* Teleprompter */
+const tp=$('tp'),tpText=$('tpText'),tpView=$('tpView');
+let tpY=0,tpOn=false,tpLast=0,tpMir=false,tpRaf=0,tpTimer=0;
+function tpApply(){tpText.style.transform=`translateY(${-tpY}px)`+(tpMir?' scaleX(-1)':'')}
+function tpStop(){tpOn=false;cancelAnimationFrame(tpRaf);clearInterval(tpTimer);$('tpCount').classList.remove('on');$('tpPlay').textContent='Lanjut'}
+function tpStep(ts){if(!tpOn)return;const dt=tpLast?(ts-tpLast)/1000:0;tpLast=ts;
+  const max=tpText.scrollHeight-tpView.clientHeight*.4;tpY=Math.min(max,tpY+dt*+$('tpSpeed').value);tpApply();
+  if(tpY>=max){tpStop();$('tpPlay').textContent='Selesai, ulang?';return}
+  tpRaf=requestAnimationFrame(tpStep)}
+function tpStart(){if(tpOn){tpStop();return}
+  if($('tpPlay').textContent.startsWith('Selesai'))tpY=0;
+  let n=3;const c=$('tpCount');c.textContent=n;c.classList.add('on');$('tpPlay').textContent='Jeda';
+  tpOn=true;tpTimer=setInterval(()=>{n--;if(!tpOn){clearInterval(tpTimer);return}
+    if(n>0){c.textContent=n}else{clearInterval(tpTimer);c.classList.remove('on');tpLast=0;tpRaf=requestAnimationFrame(tpStep)}},800)}
+function tpOpen(){const s=res.scripts[tab];
+  tpText.innerHTML=s.beats.map(b=>`<p><span>${esc(b.t)}</span>${esc(b.say)}</p>`).join('');
+  tpText.style.setProperty('--fs',$('tpSize').value+'px');tpY=0;tpApply();tp.classList.add('open');$('tpPlay').textContent='Mulai (3-2-1)';$('tpPlay').focus()}
+function tpClose(){tpStop();tp.classList.remove('open');$('tpOpen').focus()}
+$('tpOpen').addEventListener('click',tpOpen);
+$('tpClose').addEventListener('click',tpClose);
+$('tpPlay').addEventListener('click',tpStart);
+$('tpTop').addEventListener('click',()=>{tpStop();tpY=0;tpApply();$('tpPlay').textContent='Mulai (3-2-1)'});
+$('tpSize').addEventListener('input',()=>tpText.style.setProperty('--fs',$('tpSize').value+'px'));
+$('tpMir').addEventListener('click',()=>{tpMir=!tpMir;$('tpMir').setAttribute('aria-pressed',tpMir);tpApply()});
+tpView.addEventListener('click',()=>{if(tp.classList.contains('open'))tpStart()});
+tpView.addEventListener('wheel',e=>{tpY=Math.max(0,tpY+e.deltaY);tpApply()},{passive:true});
+document.addEventListener('keydown',e=>{if(!tp.classList.contains('open'))return;
+  if(e.key==='Escape')tpClose();else if(e.key===' '){e.preventDefault();tpStart()}
+  else if(e.key==='ArrowUp'){tpY=Math.max(0,tpY-60);tpApply()}else if(e.key==='ArrowDown'){tpY+=60;tpApply()}});
 render();
 }
 </script>
