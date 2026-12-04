@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<!--
+CATATAN SEBELUM PUBLISH
+- URL form: semua tombol masih mengarah ke GANTI-INI-DENGAN-LINK-FORM. Ganti dengan https://ahend84.orderhero.id/form/{slug-form-script-laris} setelah produk & form dibuat.
+- Harga di halaman: Rp49.000/bulan. Harus sama dengan harga produk & form.
+- Sengaja TIDAK dipasang (masih [KONFIRMASI] di copy): garansi 7 hari, harga khusus pelanggan awal, hari rilis Bank Hook, FAQ cara berhenti langganan/klaim garansi (menunggu model tagihan bulanan & nomor admin), paragraf tim di blok "Kenapa dibuat".
+- Testimoni: belum ada. Blok bukti berisi contoh output aplikasi, diberi label "Contoh output aplikasi — bukan testimoni".
+- Gambar: belum ada. Semua visual dibuat dengan CSS (mockup HP). Prompt ada di image-prompts-script-laris.md.
+-->
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Script Laris — Script Video Jualan Tinggal Baca</title>
+<meta name="description" content="Script video jualan 15–60 detik per detik, 10 hook, teleprompter, dan Bank Hook Laris mingguan untuk affiliator & seller.">
+<meta property="og:title" content="Script Laris — Rekam Video Jualan, Tinggal Baca Script-nya">
+<meta property="og:description" content="3 script per detik + hook baru tiap minggu. Rp49.000/bulan.">
+<style>
+:root{--accent:#ffd60a;--accent-dark:#141414;--accent-soft:#fff6c2;--red:#e0254a;--ink:#141414;--muted:#55595f;--bg:#ffffff;--card:#fff;--line:#e6e6e2;--maxw:760px;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:clamp(16px,2.6vw,18px);padding-bottom:84px}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(16px,4vw,28px)}
+section{padding:clamp(40px,8vw,72px) 0}
+h1{font-size:clamp(28px,6.4vw,44px);line-height:1.15;margin:10px 0 16px;letter-spacing:-.02em}
+h2{font-size:clamp(23px,4.8vw,33px);line-height:1.2;margin-bottom:16px;letter-spacing:-.01em}
+h3{font-size:clamp(17px,3.4vw,20px);line-height:1.3;margin-bottom:6px}
+p{margin-bottom:14px}
+strong{font-weight:800}
+.btn{display:block;width:100%;text-align:center;background:var(--accent);color:var(--accent-dark);text-decoration:none;font-weight:800;font-size:clamp(17px,3vw,19px);padding:17px 20px;border-radius:14px;border:2px solid var(--accent-dark);box-shadow:4px 4px 0 var(--accent-dark)}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--accent-dark)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,4vw,24px)}
+.grid{display:grid;gap:14px}@media(min-width:620px){.grid.two{grid-template-columns:1fr 1fr}}
+.prehero{background:var(--ink);color:#fff;padding:16px 0;font-size:clamp(15px,2.4vw,17px)}
+.prehero p{margin:0}.prehero p+p{margin-top:6px;color:var(--accent);font-weight:700}
+header#hero{background:var(--accent);padding:clamp(32px,7vw,56px) 0}
+.eyebrow{font-weight:700;font-size:clamp(14px,2.3vw,16px)}
+.sub{font-size:clamp(16px,2.7vw,19px)}
+.contrast{font-weight:800;font-size:clamp(18px,3.2vw,22px);margin:8px 0 20px}
+.cta{margin:22px 0 8px}
+header .btn{background:var(--ink);color:#fff;box-shadow:4px 4px 0 #fff}
+.under{text-align:center;font-size:15px;color:var(--muted);margin:10px 0 0}
+header .under{color:#3a3a2a}
+.phone{max-width:320px;margin:28px auto 4px;background:#141414;border-radius:34px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.screen{background:#141414;border:1px solid #333;border-radius:24px;padding:14px 12px;color:#f4f4f4}
+.screen .bar{display:flex;justify-content:space-between;font-size:12px;color:#aaa;margin-bottom:8px}
+.beat{display:grid;grid-template-columns:58px 1fr;gap:8px;padding:9px 0;border-top:1px solid #2b2b2b;font-size:14px;line-height:1.4}
+.beat:first-of-type{border-top:0}
+.beat .t{color:var(--accent);font-weight:800;white-space:nowrap}
+.beat.h .say{font-weight:800;font-size:16px}
+.beat .shot{color:#aaa;font-size:12px;margin-top:2px}
+.beat.c .t{color:#ff5a76}
+.cap{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+.alt{background:#f5f5f2}
+.proof .who{font-weight:800}
+.src{font-size:13px;color:var(--muted);margin:8px 0 0}
+.src a{color:var(--muted)}
+.num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--accent);border:2px solid var(--ink);font-weight:800;margin-bottom:10px}
+.tablewrap{overflow-x:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;min-width:420px;font-size:16px}
+th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--muted)}
+td.bad{color:var(--red);font-weight:700}td.good{font-weight:800;background:var(--accent-soft)}
+ul.check,ul.cross{list-style:none;display:grid;gap:12px;margin:14px 0}
+ul.check li,ul.cross li{padding-left:34px;position:relative}
+ul.check li::before{content:"✓";position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);border:2px solid var(--ink);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+ul.cross li::before{content:"✕";position:absolute;left:4px;top:0;color:var(--red);font-weight:800}
+.dark{background:var(--ink);color:#fff}
+.dark .cap{color:#bbb}
+.label{display:inline-block;background:var(--accent);color:var(--ink);font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;margin-bottom:12px}
+.hooks{list-style:none;display:grid;gap:8px;margin-top:16px}
+.hooks li{background:#222;border-radius:10px;padding:10px 14px;font-size:15px}
+#offer .stack{display:grid;gap:12px;margin:18px 0}
+.item{border:2px solid var(--ink);border-radius:14px;padding:14px 16px;background:#fff}
+.item h3{margin-bottom:4px}
+.ans{font-size:15px;color:var(--muted);margin:0}
+.price{text-align:center;margin:22px 0 6px}
+.price b{display:block;font-size:clamp(40px,9vw,56px);line-height:1;letter-spacing:-.02em}
+.price span{color:var(--muted);font-size:16px}
+.why{background:var(--accent-soft);border:1px solid #efe08a;margin-top:26px}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:10px 0 0;color:#333}
+.close{text-align:center}
+.sign{margin-top:16px;color:var(--muted)}
+footer{background:#f5f5f2;font-size:13px;color:var(--muted);padding:28px 0}
+footer p{margin-bottom:8px}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 16px;z-index:50;transform:translateY(110%);transition:transform .25s}.sticky.show{transform:none}
+.sticky .in{max-width:var(--maxw);margin:0 auto;display:flex;gap:12px;align-items:center}
+.sticky .p{font-weight:800;white-space:nowrap;font-size:15px;line-height:1.2}.sticky .p small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.sticky .btn{padding:12px 14px;font-size:16px;box-shadow:3px 3px 0 var(--accent-dark)}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}.rv.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.sticky{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="prehero"><div class="wrap">
+  <p>Transaksi dari video affiliate di Tokopedia &amp; TikTok Shop naik <strong>102%</strong> saat Ramadan 2026 (data internal Tokopedia &amp; TikTok Shop).</p>
+  <p>Pertanyaannya: videomu ikut kebagian, atau cuma nambah tontonan buat video orang lain?</p>
+</div></div>
+
+<header id="hero"><div class="wrap">
+  <p class="eyebrow">Buat affiliator dan seller yang udah rajin posting, pengin video jualannya ditonton sampai habis, dan capek mikir "ngomong apa ya" tiap mau rekam:</p>
+  <h1>Rekam Video Jualan 30 Detik Tiap Hari, Tinggal Baca Script-nya. Tanpa Jago Ngomong, Tanpa Langganan AI Mahal, Tanpa Ganti Produk.</h1>
+  <p class="sub">Script Laris mengubah data produkmu jadi 3 script video per detik (apa yang diucapkan + shot apa yang diambil) pakai pola yang kami sebut <strong>Script 5 Ketukan</strong>. Setiap minggu, <strong>Bank Hook Laris</strong> nambah pola pembuka baru buat 3 detik pertama videomu.</p>
+  <p class="contrast">Produk sama. HP sama. Pembukaan yang beda.</p>
+
+  <div class="phone" aria-label="Contoh tampilan Script Laris di HP"><div class="screen">
+    <div class="bar"><span>TikTok Shop · 30 detik</span><span>Masalah → solusi</span></div>
+    <div class="beat h"><div class="t">0–3 dtk</div><div><div class="say">3 alasan Kemeja linen oversize ini masuk keranjang aku bulan ini.</div><div class="shot">Shot: wajah ke kamera, produk di tangan</div></div></div>
+    <div class="beat"><div class="t">3–10 dtk</div><div><div class="say">Jujur, aku dulu sering ngalamin baju cepat kusut dan bikin gerah.</div></div></div>
+    <div class="beat"><div class="t">10–20 dtk</div><div><div class="say">Yang paling kerasa: adem dipakai seharian.</div><div class="shot">Shot: remas bahan lalu lepas</div></div></div>
+    <div class="beat c"><div class="t">26–30 dtk</div><div><div class="say">Klik keranjang kuning di kiri bawah.</div></div></div>
+  </div></div>
+  <p class="cap">Contoh output aplikasi untuk produk contoh</p>
+
+  <div class="cta">
+    <a class="btn" href="GANTI-INI-DENGAN-LINK-FORM">Mulai Bikin Script Pertamaku: Rp49.000/bulan</a>
+    <p class="under">Langsung bisa dipakai di HP. Tanpa install, tanpa login, tanpa kuota AI.</p>
+  </div>
+</div></header>
+
+<section class="alt"><div class="wrap">
+  <h2 class="rv">Kebanyakan affiliator mikir yang menjual itu produknya. Kami percaya yang menjual itu pembukaannya.</h2>
+  <p class="rv">Produk cuma yang dibeli. Yang bikin orang <strong>sampai</strong> ke keranjang adalah 3 detik pertama yang bikin mereka berhenti scroll.</p>
+  <p class="rv">Kedengeran berlebihan? Lihat ini:</p>
+  <div class="grid">
+    <div class="card proof rv"><p class="who">1. Studi Facebook–Nielsen (2015–2016).</p><p>Facebook meminta Nielsen mengukur dampak iklan video. Hasil yang banyak dikutip: sekitar <strong>47%</strong> nilai kampanye video (diukur dari ingatan orang ke iklannya) sudah terjadi di <strong>3 detik pertama</strong>, dan 74% di 10 detik pertama. Penonton memutuskan sangat cepat, jauh sebelum kamu sempat menjelaskan keunggulan produk.</p><p class="src">Sumber: <a href="https://techcrunch.com/2016/02/18/facebook-video-metrics">TechCrunch, 2016</a></p></div>
+    <div class="card proof rv"><p class="who">2. David Ogilvy, legenda periklanan.</p><p>Kutipan terkenalnya: rata-rata, lima kali lebih banyak orang membaca judul dibanding isi iklannya. Artinya, kalau judulnya nggak menjual, sebagian besar uang iklanmu terbuang. Di video, "judul" itu adalah kalimat pertama yang kamu ucapkan.</p><p class="src">Sumber: <a href="https://copyblogger.com/lessons-from-david-ogilvy/">Copyblogger</a></p></div>
+    <div class="card proof rv"><p class="who">3. Memo produksi MrBeast (bocor 2024).</p><p>Dokumen internal tim YouTuber terbesar di dunia itu menyebut menit pertama sebagai menit terpenting, karena di situ penonton paling banyak pergi. Contoh di memo: dari 60 juta klik, 21 juta orang pergi di menit pertama, dan itu masih dianggap hasil yang bagus.</p><p class="src">Sumber: <a href="https://simonwillison.net/2024/Sep/15/how-to-succeed-in-mrbeast-production/">Simon Willison, 2024</a></p></div>
+  </div>
+  <p class="rv" style="margin-top:20px">Iklan cetak tahun 60-an, iklan Facebook, sampai channel YouTube terbesar di dunia sampai ke kesimpulan yang sama: <strong>pembukaan yang menentukan.</strong></p>
+  <p class="rv">Script Laris dibuat supaya kamu nggak perlu mikir pembukaan dari nol tiap hari.</p>
+  <div class="cta"><a class="btn" href="GANTI-INI-DENGAN-LINK-FORM">Mulai Bikin Script Pertamaku: Rp49.000/bulan</a></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 class="rv">Kenapa video jualanmu sepi checkout, padahal produknya bagus</h2>
+  <p class="rv">Kami bedah pola video affiliate yang sepi, dan masalahnya hampir selalu salah satu dari 4 hal ini. Bukan salahmu. Kebanyakan dari kita belajar dengan nonton dan meniru, tanpa struktur.</p>
+  <div class="grid two">
+    <div class="card rv"><span class="num">1</span><h3>"Pembukaan Basa-basi."</h3><p>"Halo guys, balik lagi sama aku, kali ini aku mau review..." Tiga detik habis buat salam. Penonton udah scroll sebelum produknya muncul.</p></div>
+    <div class="card rv"><span class="num">2</span><h3>"Langsung Spek."</h3><p>"Bahannya linen, ukurannya M sampai XL, ada 5 warna." Info penting, tapi diletakkan di depan, sebelum penonton punya alasan peduli. Spek itu jawaban. Penonton belum punya pertanyaannya.</p></div>
+    <div class="card rv"><span class="num">3</span><h3>"Demo yang Diceritakan."</h3><p>"Bahannya adem banget lho." Penonton nggak bisa ngerasain adem lewat layar. Mereka butuh <strong>lihat</strong> sesuatu: kain diremas lalu dilepas, angka baterai naik, suara kriuk camilan.</p></div>
+    <div class="card rv"><span class="num">4</span><h3>"Ajakan yang Ngambang."</h3><p>Video selesai dengan "cek ya guys." Cek di mana? Kenapa sekarang? Penonton yang udah mau beli malah bingung harus ngapain.</p></div>
+  </div>
+  <p class="rv" style="margin-top:18px">Script 5 Ketukan menutup keempatnya: hook yang langsung kena, masalah yang bikin penonton mengangguk, demo yang bisa dilihat, bukti, lalu ajakan yang jelas ke tombol belanja.</p>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2 class="rv">Berapa sebenarnya ongkos "mikir mau ngomong apa"?</h2>
+  <p class="rv">Hitungan kasar (tiap orang beda):</p>
+  <div class="tablewrap rv"><table>
+    <thead><tr><th></th><th>Tanpa script</th><th>Dengan Script Laris</th></tr></thead>
+    <tbody>
+      <tr><td>Per video</td><td class="bad">Mikir hook + nyusun omongan: kira-kira 15–20 menit</td><td class="good">Isi data produk sekali (±1 menit), pilih hook, buka teleprompter, rekam</td></tr>
+      <tr><td>Target 1 video sehari</td><td class="bad">30 video sebulan = 7,5–10 jam sebulan cuma buat mikir sebelum rekam</td><td class="good">Waktunya dipakai buat rekam</td></tr>
+    </tbody>
+  </table></div>
+  <p class="rv">Dari sisi uang: misalnya kamu promosi produk Rp89.000 dengan komisi 10%, itu sekitar Rp8.900 per order. Langganan Rp49.000 setara kira-kira <strong>6 order sebulan</strong>. Satu video yang pembukaannya lebih kuat bisa menutup itu, tapi hasilnya tergantung produk, akun, dan konsistensimu. Kami nggak bisa menjanjikan angka penjualan.</p>
+  <p class="rv"><strong>Pertanyaannya: berapa video yang udah kamu upload bulan ini dengan pembukaan "halo guys"?</strong></p>
+  <div class="cta"><a class="btn" href="GANTI-INI-DENGAN-LINK-FORM">Mulai Bikin Script Pertamaku: Rp49.000/bulan</a></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 class="rv">Kenapa Script Laris dibuat</h2>
+  <p class="rv">Script Laris dibuat dari satu pengamatan sederhana: affiliator yang konsisten jarang kehabisan produk. Yang habis duluan adalah <strong>ide pembuka</strong>.</p>
+  <p class="rv">Jadi kami susun pola hook dan struktur video jualan yang sudah lama dipakai di dunia iklan (pembukaan yang memancing, masalah, demo, bukti, ajakan) jadi alat yang tinggal diisi. Pola di Bank Hook Laris dikurasi dan disusun per kategori produk. Pola-pola ini bukan data penjualan, tapi titik awal yang bisa langsung kamu rekam dan uji sendiri.</p>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2 class="rv">Ini buat kamu kalau kamu salah satu dari tiga orang ini</h2>
+  <div class="grid">
+    <div class="card rv"><h3>Affiliator yang rajin tapi sepi.</h3><p>Kamu udah posting hampir tiap hari. Views ada, tapi keranjang jarang disentuh. Kamu curiga masalahnya di cara ngomong, tapi nggak tahu harus ganti apa.</p></div>
+    <div class="card rv"><h3>Seller yang harus jadi kreator.</h3><p>Kamu jualan produk sendiri, dan sekarang "wajib" bikin video. Kamu ngerti produkmu luar dalam, tapi begitu kamera nyala, kepala kosong.</p></div>
+    <div class="card rv"><h3>Pemula yang belum pede ngomong.</h3><p>Kamu baru mulai dan takut kelihatan kaku. Kamu butuh kalimat yang tinggal dibaca, dan teleprompter supaya nggak perlu hafalan.</p></div>
+  </div>
+  <p class="rv" style="margin-top:18px">Kalau salah satunya kamu, Rp49.000 ini mungkin pengeluaran konten paling masuk akal bulan ini.</p>
+  <h3 class="rv">Ini bukan buat kamu kalau:</h3>
+  <ul class="cross rv">
+    <li>kamu belum punya produk untuk dipromosikan, atau</li>
+    <li>kamu cari jaminan FYP dan angka penjualan tertentu. Script Laris membantu kamu membuka dan menyusun video. Algoritma, produk, dan konsistensi tetap di luar kendali kami. Simpan uangmu dulu sampai kamu siap posting rutin.</li>
+  </ul>
+</div></section>
+
+<section><div class="wrap">
+  <h2 class="rv">Yang ada di dalamnya</h2>
+  <ul class="check">
+    <li class="rv"><strong>"Script 5 Ketukan."</strong> Tiga script siap baca (Masalah → solusi, Demo langsung, Harga &amp; nilai) untuk durasi 15, 30, atau 60 detik. Tiap ketukan ada kalimatnya dan shot-nya. Kenapa ketukan kedua justru tempat kebanyakan penonton memutuskan stay?</li>
+    <li class="rv"><strong>10 hook pembuka per produk.</strong> Nama produk, harga, dan masalah pembeli langsung masuk ke kalimatnya. Tinggal pilih yang paling "kamu banget".</li>
+    <li class="rv"><strong>Bank Hook Laris, edisi mingguan.</strong> Pola pembuka baru tiap minggu, dipilah per kategori (fashion, skincare, dapur, gadget, camilan, ibu &amp; anak, kesehatan). Tiap pola ada alasan kenapa pola itu jalan.</li>
+    <li class="rv"><strong>Tombol "Pakai di script".</strong> Satu ketukan, hook dari Bank langsung menggantikan pembuka di ketiga script.</li>
+    <li class="rv"><strong>Mode Teleprompter.</strong> Script bergulir besar di layar HP dengan hitung mundur 3-2-1. Kecepatan dan ukuran huruf bisa diatur. Ada mode cermin untuk kaca teleprompter.</li>
+    <li class="rv"><strong>Cek Kata Rawan.</strong> Menandai kata seperti "dijamin", "100%", "menyembuhkan", dan "termurah" sebelum videomu kena tegur platform. Kenapa satu kata "permanen" bisa bikin video di-takedown?</li>
+    <li class="rv"><strong>Shot list per kategori.</strong> Contohnya "tes remas" untuk baju, close-up tekstur untuk skincare, dan suara kriuk untuk camilan. Demo yang bisa dilihat, bukan diceritakan.</li>
+    <li class="rv"><strong>Ajakan sesuai platform.</strong> Keranjang kuning untuk TikTok Shop, ikon produk untuk Shopee Video, link di bio untuk Reels.</li>
+    <li class="rv"><strong>Caption + hashtag</strong> yang langsung bisa disalin.</li>
+    <li class="rv"><strong>Kirim ke WhatsApp.</strong> Script langsung terkirim ke HP sendiri atau ke tim yang bantu rekam.</li>
+  </ul>
+</div></section>
+
+<section class="dark"><div class="wrap">
+  <span class="label">Contoh output aplikasi — bukan testimoni</span>
+  <h2 class="rv">Ini yang keluar kalau kamu isi "Kemeja linen oversize, Rp89.000"</h2>
+  <p class="rv">10 hook pembuka, beberapa di antaranya:</p>
+  <ul class="hooks rv">
+    <li>3 alasan Kemeja linen oversize ini masuk keranjang aku bulan ini.</li>
+    <li>Capek sama baju cepat kusut dan bikin gerah? Coba lihat ini.</li>
+    <li>Tes jujur: Kemeja linen oversize, worth it atau nggak?</li>
+    <li>Harganya Rp89.000, tapi rasanya kayak barang dua kali lipat.</li>
+  </ul>
+  <p class="cap" style="margin-top:14px">Hasil diambil langsung dari aplikasi untuk produk contoh. Hasil untuk produkmu akan berbeda.</p>
+</div></section>
+
+<section id="offer"><div class="wrap">
+  <h2 class="rv">Semua yang kamu dapat dengan Rp49.000/bulan</h2>
+  <div class="stack">
+    <div class="item rv"><h3>Script Laris (aplikasi)</h3><p class="ans">3 script Script 5 Ketukan + 10 hook + caption untuk produk apa pun, berapa kali pun.</p></div>
+    <div class="item rv"><h3>Bank Hook Laris, edisi tiap minggu</h3><p class="ans">Jawaban untuk "ide aku udah habis". Tiap minggu ada pola baru, jadi pembukaanmu nggak itu-itu aja.</p></div>
+    <div class="item rv"><h3>Mode Teleprompter</h3><p class="ans">Jawaban untuk "aku nggak pede ngomong depan kamera". Nggak perlu hafalan, tinggal baca.</p></div>
+    <div class="item rv"><h3>Cek Kata Rawan</h3><p class="ans">Jawaban untuk "takut videoku kena tegur". Kata berisiko ditandai sebelum kamu rekam.</p></div>
+  </div>
+  <div class="price rv"><b>Rp49.000</b><span>per bulan</span></div>
+  <p class="rv" style="text-align:center">Kira-kira seharga 2 gelas kopi susu kekinian, atau satu ring light murah. Bedanya, ini kepakai tiap kali kamu rekam.</p>
+  <div class="cta"><a class="btn" href="GANTI-INI-DENGAN-LINK-FORM">Langganan Script Laris: Rp49.000/bulan</a></div>
+  <div class="card why rv">
+    <h3>Jujur aja, kenapa cuma Rp49.000?</h3>
+    <p style="margin:0">Karena Script Laris nggak pakai AI berbayar di belakangnya. Script disusun dari pola yang kami kurasi, jadi nggak ada biaya per pemakaian yang harus kami tagihkan ke kamu. Ongkos terbesar kami adalah menyusun Bank Hook Laris tiap minggu, dan itu yang kamu bayar.</p>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2 class="rv">Pertanyaan yang sering muncul</h2>
+  <details><summary>Apa bedanya sama nanya ChatGPT?</summary><p>ChatGPT bisa, tapi kamu harus nyusun perintahnya, merapikan hasilnya, lalu memecahnya per detik sendiri. Script Laris langsung kasih script per ketukan + shot + teleprompter dalam satu layar, plus pola hook baru tiap minggu yang nggak perlu kamu cari.</p></details>
+  <details><summary>Harus install aplikasi atau login?</summary><p>Nggak. Script Laris jalan di browser HP. Setelah bayar, link akses dikirim lewat email.</p></details>
+  <details><summary>Produkku nggak ada di daftar kategori. Masih bisa?</summary><p>Bisa. Pilih "Lainnya". Nama produk, keunggulan, dan masalah pembeli yang kamu isi tetap masuk ke script.</p></details>
+  <details><summary>Data produkku aman?</summary><p>Data yang kamu isi tersimpan di browser HP-mu sendiri, nggak dikirim ke server kami.</p></details>
+  <details><summary>Apakah ini menjamin videoku FYP atau laku?</summary><p>Nggak. Nggak ada alat yang bisa menjamin itu. Script Laris membantu kamu membuka dan menyusun video dengan struktur yang jelas. Hasilnya tetap tergantung produk, akun, dan konsistensimu.</p></details>
+  <details><summary>Bank Hook Laris diperbarui kapan?</summary><p>Tiap minggu. Link edisi terbaru dikirim ke pelanggan aktif.</p></details>
+  <details><summary>Aku gaptek. Bakal bingung nggak?</summary><p>Isinya cuma satu formulir: nama produk, harga, keunggulan. Hasilnya langsung muncul. Kalau bisa ngisi alamat di checkout, kamu bisa pakai Script Laris.</p></details>
+</div></section>
+
+<section class="close"><div class="wrap">
+  <h2 class="rv">Berhenti buang 3 detik pertama di tiap video</h2>
+  <p class="rv">Kamu nggak perlu produk baru, HP baru, atau jago ngomong. Kamu cuma butuh pembukaan yang lebih baik, dan script yang tinggal dibaca.</p>
+  <p class="rv contrast">Produk sama. HP sama. Pembukaan yang beda.</p>
+  <p class="rv">Rp49.000 sebulan, setara kira-kira 6 order komisi Rp8.900, untuk ide hook yang nggak habis dan 7–10 jam mikir yang bisa kamu pakai buat rekam. Itu tukarannya.</p>
+  <div class="cta"><a class="btn" href="GANTI-INI-DENGAN-LINK-FORM">Mulai Script Pertamaku: Rp49.000/bulan</a></div>
+  <p class="sign">— Tim Script Laris</p>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Hasil tiap pengguna berbeda. Script Laris adalah alat bantu menyusun script dan tidak menjamin penjualan, komisi, jumlah penonton, atau masuk FYP. Pola di Bank Hook Laris adalah hasil kurasi, bukan data penjualan.</p>
+  <p>Halaman ini bukan bagian dari Facebook atau Meta Platforms, Inc., TikTok, atau Shopee, dan tidak didukung oleh platform tersebut. TikTok, Shopee, dan Instagram adalah merek dagang milik pemiliknya masing-masing.</p>
+  <p>© 2026 Script Laris</p>
+</div></footer>
+
+<div class="sticky" id="sticky"><div class="in">
+  <div class="p">Rp49.000<small>per bulan</small></div>
+  <a class="btn" href="GANTI-INI-DENGAN-LINK-FORM">Mulai Bikin Script</a>
+</div></div>
+
+<script>(function(){var s=document.getElementById('sticky'),h=document.getElementById('hero');
+if('IntersectionObserver' in window){new IntersectionObserver(function(e){s.classList.toggle('show',!e[0].isIntersecting)}).observe(h);
+var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.rv').forEach(function(el){io.observe(el)})}else{s.classList.add('show');document.querySelectorAll('.rv').forEach(function(el){el.classList.add('on')})}})();</script>
+</body>
+</html>
