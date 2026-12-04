@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Script Laris</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for affiliators: quick, punchy, practical
+   IDEA a creator's cue card: a vertical video frame with timed beats to read while recording
+   PICTURE the live script as a 9:16-style cue card, each beat with time, line to say and the shot
+   COLOUR white ground, shopping-cart yellow band, near-black ink, coral for the CTA and warnings
+   TYPE Archivo 800 display + Inter text
+   LAYOUT laptop: form left, cue card right; phone: title, cue card, then form */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e3e3e3,#2e2e2e);--panel:light-dark(#f6f6f4,#1b1b1b);--yel:#ffd60a;--cor:#ff3b5c;--card:#141414}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.top{background:var(--yel);color:#141414;padding:22px max(5vw,16px) 26px}
+.top h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+.top p{margin:6px 0 0;max-width:60ch}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 48px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px}
+.form h2{font-size:22px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.hint{font-weight:400;color:var(--mute)}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{resize:vertical;min-height:92px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:1px;border-color:#141414}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:#141414;color:#fff;border-color:#141414}
+.pri{background:var(--yel);color:#141414;border-color:var(--yel)}
+.out{display:grid;gap:22px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.bar h2{font-size:26px}
+.card{background:var(--card);color:#f5f5f5;border-radius:26px;padding:18px 16px 20px;border:1px solid #2c2c2c;box-shadow:0 1px 0 #fff2 inset}
+.card .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#bdbdbd;margin:0 4px 10px}
+.beat{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;padding:12px 4px;border-top:1px solid #2a2a2a}
+.beat:first-of-type{border-top:0}
+.t{font:800 15px Archivo,sans-serif;color:var(--yel);white-space:nowrap;padding-top:2px}
+.say{font-size:17px;font-weight:600;line-height:1.4}
+.shot{font-size:14px;color:#bdbdbd;margin-top:4px}
+.shot b{color:#e8e8e8;font-weight:600}
+.beat.cta .t{color:var(--cor)}
+.beat.hook .say{font:800 21px/1.25 Archivo,sans-serif}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.sec{border-top:2px solid var(--ink);padding-top:14px}
+.sec h3{font-size:20px;margin-bottom:10px}
+ol.hooks{margin:0;padding:0;list-style:none;counter-reset:h}
+ol.hooks li{counter-increment:h;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+ol.hooks li::before{content:counter(h);font:800 16px Archivo,sans-serif;color:var(--mute)}
+ol.hooks button{min-height:40px;padding:6px 10px;font-size:13px}
+.cap{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 10px;font:15px/1.55 Inter,sans-serif}
+.warn{border-left:4px solid var(--cor);background:color-mix(in srgb,var(--cor) 10%,var(--bg));padding:10px 14px;border-radius:0 10px 10px 0;margin:0 0 8px;font-size:15px}
+.ok{color:var(--mute);font-size:15px;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#141414;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--mute);margin:0}
+.jump{display:none}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.out{order:-1}.jump{display:inline-flex}}
+@media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}.beat{grid-template-columns:72px minmax(0,1fr);gap:8px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Script Laris</h1>
+  <p>Isi data produk, langsung dapat 10 hook, 3 script video 15–60 detik per detik (ucapan + shot), dan caption siap posting.</p>
+</header>
+
+<main class="wrap">
+  <form class="form" id="f" autocomplete="off">
+    <h2 id="formTitle">Data produk</h2>
+    <div>
+      <label for="produk">Nama produk</label>
+      <input id="produk" placeholder="contoh: Kemeja linen oversize">
+    </div>
+    <div>
+      <label for="kat">Kategori</label>
+      <select id="kat"></select>
+    </div>
+    <div class="row">
+      <div><label for="harga">Harga jual <span class="hint">(Rp)</span></label><input id="harga" inputmode="numeric" placeholder="89000"></div>
+      <div><label for="coret">Harga coret <span class="hint">(opsional)</span></label><input id="coret" inputmode="numeric" placeholder="149000"></div>
+    </div>
+    <div>
+      <label for="manfaat">Keunggulan <span class="hint">(satu per baris, maks 3)</span></label>
+      <textarea id="manfaat" placeholder="adem dipakai seharian&#10;nggak gampang kusut"></textarea>
+    </div>
+    <div>
+      <label for="masalah">Masalah pembeli <span class="hint">(kosongkan = pakai contoh kategori)</span></label>
+      <input id="masalah" placeholder="baju cepat kusut dan bikin gerah">
+    </div>
+    <div>
+      <label for="target">Target pembeli <span class="hint">(opsional)</span></label>
+      <input id="target" placeholder="cewek yang kerja kantoran">
+    </div>
+    <div>
+      <label id="lPlat">Platform</label>
+      <div class="seg" id="plat" role="group" aria-labelledby="lPlat"></div>
+    </div>
+    <div class="row">
+      <div><label for="gaya">Gaya bicara</label><select id="gaya"><option value="santai">Santai</option><option value="heboh">Heboh</option><option value="edukatif">Edukatif</option></select></div>
+      <div><label for="dur">Durasi video</label><select id="dur"><option value="15">15 detik</option><option value="30" selected>30 detik</option><option value="60">60 detik</option></select></div>
+    </div>
+    <div class="seg">
+      <button type="button" class="pri" id="acak">Acak variasi lain</button>
+      <button type="button" id="reset">Kosongkan</button>
+    </div>
+    <p class="note">Hasil dibuat dari pola hook dan struktur video jualan, bukan AI. Data hanya tersimpan di browser ini.</p>
+  </form>
+
+  <section class="out" aria-live="polite">
+    <div class="bar">
+      <h2>Script video</h2>
+      <div class="tabs" id="tabs" role="group" aria-label="Pilih sudut script"></div>
+    </div>
+    <div class="card" id="card"></div>
+    <div class="bar">
+      <button type="button" id="copyScript">Salin script</button>
+      <a class="btn" id="wa" href="#">Kirim ke WhatsApp</a>
+      <a class="btn jump" href="#formTitle">Ganti data produk</a>
+    </div>
+
+    <div class="sec">
+      <h3>Cek kata rawan</h3>
+      <div id="warns"></div>
+    </div>
+    <div class="sec">
+      <h3>10 hook pembuka</h3>
+      <ol class="hooks" id="hooks"></ol>
+    </div>
+    <div class="sec">
+      <h3>Caption &amp; hashtag</h3>
+      <p class="cap" id="cap"></p>
+      <button type="button" id="copyCap">Salin caption</button>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const CATS={
+  fashion:{label:'Fashion & hijab',noun:'baju',masalah:'baju cepat kusut dan bikin gerah',demo:'Remas bahan di depan kamera lalu lepas, tunjukkan bahannya nggak kusut',bukti:'Close-up jahitan dan tekstur bahan di dekat jendela',tags:['#ootd','#fashionwanita','#outfitkerja']},
+  skincare:{label:'Skincare & kecantikan',noun:'skincare',masalah:'muka kusam dan makeup gampang crack',demo:'Oles tipis di punggung tangan, tunjukkan tekstur dan cepat meresapnya',bukti:'Tunjukkan nomor BPOM di kemasan',tags:['#skincareroutine','#skincareindonesia','#rekomendasiskincare'],warn:'Skincare: hindari klaim hasil pasti atau before-after yang dilebih-lebihkan. Tampilkan nomor BPOM.',noBA:true},
+  dapur:{label:'Rumah tangga & dapur',noun:'alat dapur',masalah:'masak lama dan dapur cepat berantakan',demo:'Pakai langsung untuk satu tugas dari awal sampai selesai dalam satu take',bukti:'Split layar: cara lama vs pakai produk ini',tags:['#peralatandapur','#idedapur','#rumahtangga']},
+  gadget:{label:'Gadget & aksesoris HP',noun:'aksesoris HP',masalah:'baterai HP habis pas lagi butuh',demo:'Colok ke HP dan tunjukkan angka persen baterai naik',bukti:'Tunjukkan spesifikasi di kemasan',tags:['#gadget','#aksesorishp','#reviewgadget']},
+  makanan:{label:'Makanan & camilan',noun:'camilan',masalah:'bingung cari camilan enak buat nemenin kerja',demo:'Buka kemasan dan gigit di depan kamera, mic dekat biar suara kriuknya kedengeran',bukti:'Tunjukkan label halal dan tanggal kedaluwarsa',tags:['#camilan','#jajananenak','#kulinerindonesia']},
+  anak:{label:'Ibu & anak',noun:'perlengkapan anak',masalah:'repot ngurus si kecil sambil beresin rumah',demo:'Pakai sambil mengurus anak, tunjukkan cukup satu tangan',bukti:'Tunjukkan label bahan aman/SNI di kemasan',tags:['#ibuanak','#perlengkapanbayi','#momlife']},
+  kesehatan:{label:'Kesehatan & herbal',noun:'produk kesehatan',masalah:'badan pegal-pegal habis kerja seharian',demo:'Tunjukkan cara pakai sesuai aturan pakai di kemasan',bukti:'Tunjukkan nomor izin edar BPOM',tags:['#hidupsehat','#herbal','#jagakesehatan'],warn:'Kesehatan: jangan klaim menyembuhkan penyakit. Pakai kata "membantu" dan ikuti aturan pakai.',noBA:true},
+  lainnya:{label:'Lainnya',noun:'barang',masalah:'ribet tiap hari karena belum punya alat yang pas',demo:'Pakai produknya langsung dalam satu take tanpa potong',bukti:'Close-up detail produk dan kemasan',tags:['#rekomendasi','#barangunik','#racunbelanja']}
+};
+const PLAT={
+  tiktok:{label:'TikTok Shop',cta:'Klik keranjang kuning di kiri bawah, checkout sekarang.',short:'Cek keranjang kuning 👇'},
+  shopee:{label:'Shopee Video',cta:'Klik ikon produk di video ini, langsung checkout.',short:'Klik ikon produk di video ini 👇'},
+  reels:{label:'Reels',cta:'Cek link di bio, langsung checkout di sana.',short:'Link di bio ya 👇'}
+};
+const OPEN={santai:'',heboh:'Sumpah, ',edukatif:'Fakta singkat: '};
+const RISKY=[
+  [/menyembuhkan|\bsembuh\b|\bobat\b/i,'Klaim menyembuhkan dilarang untuk produk non-obat. Ganti dengan "membantu".'],
+  [/100\s*%|dijamin|pasti (berhasil|ampuh|putih|kurus)/i,'Hindari janji hasil pasti seperti "100%" atau "dijamin". Sebut pengalaman, bukan janji.'],
+  [/permanen|selamanya/i,'"Permanen" sulit dibuktikan dan sering ditolak platform.'],
+  [/termurah|paling murah|se-?indonesia/i,'Klaim "termurah" butuh bukti perbandingan. Sebut harganya saja.'],
+  [/ajaib|instan|dalam \d+ (hari|jam|menit)/i,'Klaim hasil instan atau ajaib berisiko ditandai menyesatkan.'],
+  [/tanpa efek samping|aman untuk semua/i,'"Tanpa efek samping" adalah klaim medis. Lebih aman: "sudah terdaftar BPOM".'],
+  [/pemutih|langsung putih|kurus/i,'Klaim pemutih atau penurun berat badan termasuk kategori sensitif. Periksa izin dan aturan platform.']
+];
+
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const num=v=>{const n=parseInt(String(v||'').replace(/[^\d]/g,''),10);return isNaN(n)?0:n};
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+const clean=s=>String(s||'').trim().replace(/[.!?]+$/,'');
+function rng(seed){let s=(seed%2147483646)+1;return()=>(s=s*16807%2147483647)/2147483647}
+function shuffle(a,seed){const r=rng(seed),b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+
+function normalize(inp){
+  const c=CATS[inp.kat]||CATS.lainnya;
+  const man=String(inp.manfaat||'').split('\n').map(clean).filter(Boolean).slice(0,3);
+  const harga=num(inp.harga),coret=num(inp.coret);
+  return {
+    c,produk:clean(inp.produk)||'produk ini',
+    man:man.length?man:['kualitasnya kerasa dari pertama pakai'],
+    masalah:clean(inp.masalah)||c.masalah,
+    target:clean(inp.target)||'kamu',
+    harga,coret:coret>harga&&harga>0?coret:0,
+    diskon:coret>harga&&harga>0?Math.round((1-harga/coret)*100):0,
+    plat:PLAT[inp.plat]||PLAT.tiktok,
+    open:OPEN[inp.gaya]??'',
+    dur:[15,30,60].includes(+inp.dur)?+inp.dur:30
+  };
+}
+
+function hookPool(d){
+  const H=d.harga?rp(d.harga):'';
+  const list=[
+    `Stop scroll kalau kamu sering ngalamin ${d.masalah}.`,
+    `${d.open}aku nyesel baru tahu ${d.produk} sekarang.`,
+    `3 alasan ${d.produk} ini masuk keranjang aku bulan ini.`,
+    `${cap(d.target)} wajib lihat ini sebelum checkout.`,
+    `Jangan beli ${d.c.noun} sebelum nonton video ini.`,
+    `Capek sama ${d.masalah}? Coba lihat ini.`,
+    `POV: akhirnya nemu ${d.produk} yang ${d.man[0]}.`,
+    `Tes jujur: ${d.produk}, worth it atau nggak?`,
+    `Kenapa ${d.produk} ini laris? Karena ${d.man[0]}.`,
+    `Satu barang yang bikin hidup ${d.target} lebih gampang.`,
+    `Ini rahasia kecil buat ${d.target}: ${d.produk}.`,
+    `Unboxing ${d.produk}: ekspektasi vs kenyataan.`,
+    `Kalau cuma boleh rekomendasiin satu ${d.c.noun}, aku pilih ini.`,
+    `${d.open}${d.man[0]}, dan ini bukan iklan biasa.`
+  ];
+  if(!d.c.noBA)list.push(`Sebelum dan sesudah pakai ${d.produk}. Lihat bedanya.`);
+  if(H){
+    list.push(`Harganya ${H}, tapi rasanya kayak barang dua kali lipat.`);
+    list.push(`${cap(d.c.noun)} ${H} paling berguna yang aku beli tahun ini.`);
+    list.push(`Solusi ${d.masalah} ternyata cuma ${H}.`);
+  }
+  if(d.diskon)list.push(`Lagi diskon ${d.diskon}%: ${d.produk} jadi ${H}.`);
+  return list.map(s=>cap(s.replace(/\s+/g,' ').trim()));
+}
+
+function beatTimes(dur){
+  const cut=[0,.1,.33,.66,.87,1].map(p=>Math.round(p*dur));
+  return cut.slice(0,-1).map((a,i)=>`${a}–${cut[i+1]} dtk`);
+}
+
+function generate(inp,seed){
+  const d=normalize(inp),pool=shuffle(hookPool(d),seed||1);
+  const hooks=pool.slice(0,10);
+  const priceH=d.harga?pool.find(h=>h.includes(rp(d.harga)))||hooks[2]:hooks[2];
+  const T=beatTimes(d.dur);
+  const priceLine=d.harga?`Harganya ${rp(d.harga)}${d.diskon?`, turun ${d.diskon}% dari ${rp(d.coret)}`:''}.`:'';
+  const cta={say:`${priceLine} ${d.plat.cta}`.trim(),shot:'Pegang produk di samping wajah, teks harga + panah ke tombol belanja'};
+  const rest=d.man.slice(1).join(', ');
+  const mk=(name,b)=>({name,beats:b.map((x,i)=>({t:T[i],say:x.say,shot:x.shot,kind:i===0?'hook':i===4?'cta':''}))});
+  const scripts=[
+    mk('Masalah → solusi',[
+      {say:hooks[0],shot:'Wajah ke kamera, produk di tangan, teks hook besar di layar'},
+      {say:`Jujur, aku dulu sering ngalamin ${d.masalah}. Udah coba macem-macem, hasilnya gitu-gitu aja.`,shot:'Tunjukkan masalahnya dalam situasi sehari-hari'},
+      {say:`Terus aku coba ${d.produk}. Yang paling kerasa: ${d.man[0]}.`,shot:d.c.demo},
+      {say:rest?`Plus ${rest}.`:`Udah aku pakai beberapa hari, dan aku lanjut pakai.`,shot:d.c.bukti},
+      cta]),
+    mk('Demo langsung',[
+      {say:hooks[1],shot:'Langsung buka dengan produk di depan kamera, tanpa intro'},
+      {say:`Nggak usah banyak omong, langsung aku tes ${d.produk} ya.`,shot:'Ambil produk dari kemasan, satu take'},
+      {say:`Lihat ini: ${d.man[0]}.`,shot:d.c.demo},
+      {say:rest?`Detail yang jarang orang notice: ${rest}.`:'Detailnya rapi, lihat dari dekat.',shot:d.c.bukti},
+      cta]),
+    mk('Harga & nilai',[
+      {say:priceH,shot:'Teks harga besar di layar, produk di tengah'},
+      {say:d.coret?`Biasanya ${d.produk} dijual ${rp(d.coret)}.`:`Kalau lihat kualitasnya, aku kira harganya jauh di atas ini.`,shot:'Tunjukkan produk dari beberapa sisi'},
+      {say:`Dengan harga segini kamu dapat: ${d.man.join(', ')}.`,shot:d.c.demo},
+      {say:`Cocok banget buat ${d.target === 'kamu' ? 'kamu yang sering ngalamin '+d.masalah : d.target}. Harga promo bisa berubah, jadi cek dulu sekarang.`,shot:d.c.bukti},
+      cta])
+  ];
+  const tags=[...d.c.tags,'#'+d.produk.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24)].filter(t=>t.length>1&&t!=='#produkini');
+  const caption=`${hooks[0]}\n\n${d.man.map(cap).join('. ')}.${d.harga?`\n${priceLine}`:''}\n${d.plat.short}\n\n${tags.join(' ')}`;
+  return {hooks,scripts,caption,warnings:scan(inp,d)};
+}
+
+function scan(inp,d){
+  const text=[inp.produk,inp.manfaat,inp.masalah,inp.target].join(' ');
+  const w=RISKY.filter(([re])=>re.test(text)).map(([,m])=>m);
+  if((d||normalize(inp)).c.warn)w.push((d||normalize(inp)).c.warn);
+  return w;
+}
+
+function scriptText(s,dur){
+  return `${s.name} (${dur} detik)\n\n`+s.beats.map(b=>`[${b.t}]\nUcapkan: ${b.say}\nShot: ${b.shot}`).join('\n\n');
+}
+
+window.ScriptLaris={generate,scan,normalize,rp};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='scriptLaris.v1';
+const SAMPLE={produk:'Kemeja linen oversize',kat:'fashion',harga:'89000',coret:'149000',manfaat:'adem dipakai seharian\nnggak gampang kusut\nbisa dipakai kerja atau hangout',masalah:'',target:'cewek yang kerja kantoran',plat:'tiktok',gaya:'santai',dur:'30'};
+let st={...SAMPLE},seed=1,tab=0,res=null;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.inp){st={...SAMPLE,...s.inp};seed=s.seed||1}}catch(e){}
+
+$('kat').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('');
+$('plat').innerHTML=Object.entries(PLAT).map(([k,v])=>`<button type="button" data-p="${k}">${esc(v.label)}</button>`).join('');
+$('tabs').innerHTML=['Masalah → solusi','Demo langsung','Harga & nilai'].map((n,i)=>`<button type="button" data-t="${i}">${esc(n)}</button>`).join('');
+const fields=['produk','kat','harga','coret','manfaat','masalah','target','gaya','dur'];
+fields.forEach(k=>{$(k).value=st[k]||''});
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1600)}
+async function copy(text){try{await navigator.clipboard.writeText(text);toast('Tersalin')}catch(e){toast('Gagal menyalin, salin manual ya')}}
+
+function render(){
+  fields.forEach(k=>{st[k]=$(k).value});
+  res=generate(st,seed);
+  try{localStorage.setItem(KEY,JSON.stringify({inp:st,seed}))}catch(e){}
+  document.querySelectorAll('#plat button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.plat));
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===tab));
+  const s=res.scripts[tab],d=normalize(st);
+  $('card').innerHTML=`<div class="meta"><span>${esc(d.plat.label)} · ${d.dur} detik</span><span>${esc(s.name)}</span></div>`+
+    s.beats.map(b=>`<div class="beat ${b.kind}"><div class="t">${esc(b.t)}</div><div><div class="say">${esc(b.say)}</div><div class="shot"><b>Shot:</b> ${esc(b.shot)}</div></div></div>`).join('');
+  $('hooks').innerHTML=res.hooks.map((h,i)=>`<li><span>${esc(h)}</span><button type="button" data-h="${i}">Salin</button></li>`).join('');
+  $('cap').textContent=res.caption;
+  $('warns').innerHTML=res.warnings.length?res.warnings.map(w=>`<p class="warn">${esc(w)}</p>`).join(''):'<p class="ok">Aman: tidak ada kata rawan di data produkmu.</p>';
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(scriptText(s,d.dur));
+}
+
+$('f').addEventListener('input',render);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('plat').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.plat=b.dataset.p;render()}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=+b.dataset.t;render()}});
+$('acak').addEventListener('click',()=>{seed=seed%9973+7;render();toast('Variasi baru')});
+$('reset').addEventListener('click',()=>{fields.forEach(k=>{if(!['kat','gaya','dur'].includes(k))$(k).value=''});render();$('produk').focus()});
+$('hooks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)copy(res.hooks[+b.dataset.h])});
+$('copyScript').addEventListener('click',()=>copy(scriptText(res.scripts[tab],normalize(st).dur)));
+$('copyCap').addEventListener('click',()=>copy(res.caption));
+render();
+}
+</script>
+</body>
+</html>
